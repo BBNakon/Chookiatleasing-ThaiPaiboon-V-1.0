@@ -1,0 +1,2286 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบรายงานผลการดำเนินงานกับ ชูเกียรติ ลิสซิ่ง</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      /* Theme: Vivid Red & Yellow (สดใสและอ่านง่ายระดับมืออาชีพ) */
+      --bg: #fdfaf4;
+      --surface: #ffffff;
+      --surface-alt: #fffbeb;
+      --border: #fcd34d;
+      --border-strong: #f59e0b;
+      --ink: #1c1917;
+      --muted: #44403c;
+      --brand: #b91c1c;
+      --brand-dark: #7f1d1d;
+      --brand-light: #fef2f2;
+      --brand-ink: #ffffff;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --accent-soft: #fef3c7;
+      --header-grad: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 55%, #f59e0b 100%);
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(185, 28, 28, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 8px 24px rgba(185, 28, 28, 0.1);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    /* Top Header */
+    .app-header {
+      background: var(--header-grad);
+      color: #ffffff;
+      padding: var(--space-4) var(--space-6);
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #1c1917;
+      font-weight: 700;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      font-size: 12.5px;
+      opacity: 0.92;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+      background: transparent;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .nav-tab.active {
+      background: var(--accent);
+      color: #1c1917;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .theme-switch-btn {
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .theme-switch-btn:hover {
+      background: rgba(255,255,255,0.25);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6) var(--space-8);
+    }
+
+    /* GAS Connection & Status Banner */
+    .gas-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--brand);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .gas-input-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1 1 520px;
+      flex-wrap: wrap;
+    }
+
+    .gas-label {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .input-control {
+      font: inherit;
+      font-size: 13px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--ink);
+      flex: 1 1 260px;
+      min-width: 200px;
+    }
+
+    .input-control:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--brand);
+      box-shadow: 0 0 8px rgba(185, 28, 28, 0.15);
+    }
+
+    .btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #1c1917;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--accent-soft);
+    }
+
+    /* Status Alert Banner */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: var(--space-4);
+      border: 1px solid transparent;
+    }
+
+    .status-banner.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #86efac;
+    }
+
+    .status-banner.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .status-banner.info {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border-color: #fde68a;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card.accent-top {
+      border-top-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--brand);
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-card.accent-top .kpi-value {
+      color: var(--ink);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Main Split Layout: Left & Right (ตามข้อ 2 ฝั่งซ้าย / ฝั่งขวา) */
+    .dashboard-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard-split {
+        grid-template-columns: 440px 1fr;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .dashboard-split {
+        grid-template-columns: 480px 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-bottom: var(--space-3);
+      margin-bottom: var(--space-3);
+      border-bottom: 2px solid var(--accent-soft);
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-col {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--brand-dark);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Filter Form Controls */
+    .filter-group {
+      margin-bottom: var(--space-3);
+    }
+
+    .filter-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--ink);
+    }
+
+    .select-control {
+      width: 100%;
+      font: inherit;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #1f2937;
+      color: #f9fafb;
+      cursor: pointer;
+    }
+
+    .select-control:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--brand);
+    }
+
+    .filter-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 10px;
+      white-space: nowrap;
+      z-index: 2;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    thead th.num,
+    tbody td.num,
+    tfoot td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.1s;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-alt);
+    }
+
+    tbody tr:hover {
+      background: var(--accent-soft);
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    tfoot td {
+      position: sticky;
+      bottom: 0;
+      background: var(--accent-soft);
+      color: var(--brand-dark);
+      font-weight: 700;
+      padding: 9px 10px;
+      border-top: 2px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    /* Charts Grid on Right */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-4);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 270px;
+      width: 100%;
+    }
+
+    /* Pill / Tag */
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tag-pol {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tag-end {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tag-plan {
+      background: var(--accent-soft);
+      color: var(--brand-dark);
+    }
+
+    /* Code.gs Viewer & Setup Section */
+    .code-container {
+      background: #1e1e2e;
+      color: #f8f8f2;
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      max-height: 620px;
+      overflow-y: auto;
+      border: 1px solid var(--border-strong);
+    }
+
+    .step-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 13.5px;
+    }
+
+    .step-list li {
+      margin-bottom: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Validation Summary Card */
+    .validation-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--space-3);
+      margin-top: var(--space-3);
+    }
+
+    .val-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    .val-item-title {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .val-item-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .clickable-row {
+      cursor: pointer;
+    }
+
+    .clickable-row.selected-row {
+      background: #fde68a !important;
+      color: var(--ink) !important;
+      font-weight: 600;
+    }
+
+    /* Print Style Sheet (สำหรับจัดหน้าออกรายงานเวลาสั่งพิมพ์) */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11px !important;
+      }
+      .app-header,
+      .gas-bar,
+      .status-banner,
+      .panel-card:first-of-type, /* ตัวกรองฝั่งซ้าย */
+      .header-actions,
+      #tableSearchInput,
+      button,
+      .btn {
+        display: none !important;
+      }
+      .container {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .dashboard-split {
+        grid-template-columns: 1fr !important;
+        gap: var(--space-4) !important;
+      }
+      .panel-card {
+        border: 1px solid var(--border-strong) !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        page-break-inside: avoid;
+        margin-bottom: var(--space-4) !important;
+      }
+      .chart-box {
+        height: 220px !important;
+        page-break-inside: avoid;
+      }
+      thead th {
+        background: #f3f4f6 !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #000000 !important;
+      }
+      tbody tr {
+        background: #ffffff !important;
+      }
+      tfoot td {
+        background: #f3f4f6 !important;
+        color: #000000 !important;
+        border-top: 2px solid #000000 !important;
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-title-wrap">
+        <div class="brand-badge">ชก</div>
+        <div class="brand-title">
+          <h1>ระบบรายงานผลการดำเนินงานกับ ชูเกียรติ ลิสซิ่ง</h1>
+          <div class="brand-subtitle">
+            <span>เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Google Apps Script (GAS)</span>
+            <span>•</span>
+            <span id="dataSourceBadge">แหล่งข้อมูล: CHO_all.csv (พร้อมซิงค์ Google Sheet)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="nav-tabs" role="tablist">
+          <button type="button" class="nav-tab active" id="tabBtnDashboard" onclick="switchTab('dashboard')">
+            📊 หน้าแดชบอร์ด (Dashboard)
+          </button>
+          <button type="button" class="nav-tab" id="tabBtnImport" onclick="switchTab('import')">
+            📥 นำเข้าและตรวจสอบข้อมูล (CSV / Sync)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Notification / Validation Banner (Requirement 4) -->
+    <div id="statusBanner" class="status-banner success" role="status">
+      <div id="statusMessage">
+        ✅ <strong>สถานะการตรวจสอบและนำเข้าข้อมูลสำเร็จ:</strong> โหลดข้อมูลเริ่มต้นจากไฟล์ <code>CHO_all.csv</code> จำนวน 91 รายการ (36 คอลัมน์ A-AJ ครบถ้วน) พร้อมใช้งาน หรือใส่ URL ของ GAS เพื่อดึงข้อมูลสดจาก Google Sheet
+      </div>
+      <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 12px;" onclick="resetAllFilters()">
+        ล้างตัวกรองทั้งหมด
+      </button>
+    </div>
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <div id="viewDashboard">
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="ตัวชี้วัดสำคัญ">
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>ยอดรวมจำนวนกรมธรรม์ (Policy)</span>
+            <span class="badge-col">คอลัมน์ B</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalPolicies">0</div>
+          <div class="kpi-sub" id="kpiPoliciesSub">กรมธรรม์ปกติ (POL): 0 | สลักหลัง (END): 0</div>
+        </div>
+
+        <div class="kpi-card accent-top">
+          <div class="kpi-label">
+            <span>ยอดเงินเบี้ยประกันรวม (Gross Prem)</span>
+            <span class="badge-col">คอลัมน์ P</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalGrossPrem">฿0.00</div>
+          <div class="kpi-sub" id="kpiGrossPremSub">เฉลี่ยต่อรายการ: ฿0.00</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>ทุนประกันภัยรวม (Sum Insure)</span>
+            <span class="badge-col">คอลัมน์ Q</span>
+          </div>
+          <div class="kpi-value" id="kpiTotalSumInsure">฿0.00</div>
+          <div class="kpi-sub" id="kpiSumInsureSub">เบี้ยคืน/ส่วนลด (คอลัมน์ AB): ฿0.00</div>
+        </div>
+
+        <div class="kpi-card accent-top">
+          <div class="kpi-label">
+            <span>จำนวนผลิตภัณฑ์ที่แสดงผล</span>
+            <span class="badge-col">คอลัมน์ I &amp; O</span>
+          </div>
+          <div class="kpi-value" id="kpiProductCount">0</div>
+          <div class="kpi-sub" id="kpiDateRangeSub">ช่วงวันที่ (คอลัมน์ D): -</div>
+        </div>
+      </section>
+
+      <!-- Main Split Content: Left & Right (ตามข้อ 2) -->
+      <div class="dashboard-split">
+
+        <!-- ฝั่งซ้าย (LEFT SIDE): ตัวกรองข้อมูล + ตารางสรุปรายวัน/รายเดือน แยกตามผลิตภัณฑ์คอลัมน์ I -->
+        <aside>
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 class="panel-title">🔍 ตัวกรองข้อมูล (ฝั่งซ้าย)</h2>
+              <span class="badge-col">คอลัมน์ D, O, I</span>
+            </div>
+
+            <!-- Filter 1: รูปแบบการดู & เลือกเดือน/วัน (คอลัมน์ D: tdate) -->
+            <div class="filter-grid-2">
+              <div class="filter-group">
+                <label class="filter-label" for="periodModeSelect">มุมมองเวลา (คอลัมน์ D):</label>
+                <select id="periodModeSelect" class="select-control" onchange="onFilterChange()">
+                  <option value="daily" selected>รายวัน (Daily)</option>
+                  <option value="monthly">รายเดือน (Monthly)</option>
+                </select>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label" for="monthFilterSelect">กรองรายเดือน (คอลัมน์ D):</label>
+                <select id="monthFilterSelect" class="select-control" onchange="onMonthFilterChange()">
+                  <option value="ALL">ทุกเดือน (All Months)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="dayFilterSelect">กรองรายวัน (คอลัมน์ D - tdate):</label>
+              <select id="dayFilterSelect" class="select-control" onchange="onFilterChange()">
+                <option value="ALL">ทุกวัน (All Days)</option>
+              </select>
+            </div>
+
+            <!-- Filter 2: รายผลิตภัณฑ์ คอลัมน์ O (plan_type) -->
+            <div class="filter-grid-2">
+              <div class="filter-group">
+                <label class="filter-label" for="planTypeFilterSelect">กรองรายผลิตภัณฑ์ (คอลัมน์ O - plan_type):</label>
+                <select id="planTypeFilterSelect" class="select-control" onchange="onFilterChange()">
+                  <option value="ALL">ทุกผลิตภัณฑ์ (All Plan Types)</option>
+                </select>
+              </div>
+
+              <!-- เพิ่มตัวกรองรหัสผลิตภัณฑ์ คอลัมน์ I (policy_type) เพื่อความสะดวก -->
+              <div class="filter-group">
+                <label class="filter-label" for="policyTypeFilterSelect">รหัสผลิตภัณฑ์ (คอลัมน์ I - policy_type):</label>
+                <select id="policyTypeFilterSelect" class="select-control" onchange="onFilterChange()">
+                  <option value="ALL">ทุกรหัส (All Policy Types)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 4px;">
+              <span style="font-size: 12px; color: var(--muted);" id="activeFilterSummary">แสดงข้อมูลทั้งหมด</span>
+              <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="resetAllFilters()">
+                รีเซ็ตตัวกรอง
+              </button>
+            </div>
+          </div>
+
+          <!-- ตารางฝั่งซ้าย: ตารางแสดง วัน | ยอดรวมจำนวน (policy คอลัมน์ B) | ยอดเงิน (gross prem คอลัมน์ P) | แยกแต่ละผลิตภัณฑ์ คอลัมน์ I -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title" id="leftSummaryTableTitle">📅 ตารางสรุปรายวัน และแยกผลิตภัณฑ์ (คอลัมน์ I)</h2>
+                <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">
+                  แสดง วัน (D) • จำนวน (B) • ยอดเงิน (P) • แยกแต่ละผลิตภัณฑ์ คอลัมน์ I (คลิกแถวเพื่อกรองได้)
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrapper" id="leftSummaryTableWrapper">
+              <table id="leftSummaryTable">
+                <thead id="leftSummaryThead"></thead>
+                <tbody id="leftSummaryTbody"></tbody>
+                <tfoot id="leftSummaryTfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </aside>
+
+        <!-- ฝั่งขวา (RIGHT SIDE): แสดงกราฟให้สวยงาม และตารางแสดงข้อมูล -->
+        <section>
+          <!-- Charts Section -->
+          <div class="charts-grid">
+            <div class="panel-card" style="margin-bottom: 0;">
+              <div class="panel-header">
+                <h3 class="panel-title">📈 แนวโน้มยอดเงินเบี้ยประกัน (คอลัมน์ P) &amp; จำนวน (คอลัมน์ B)</h3>
+                <span class="badge-col" id="trendChartBadge">ตามช่วงเวลา (คอลัมน์ D)</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="trendChartCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="panel-card" style="margin-bottom: 0;">
+              <div class="panel-header">
+                <h3 class="panel-title">📊 สัดส่วนยอดเงินแยกตามผลิตภัณฑ์ (คอลัมน์ O &amp; คอลัมน์ I)</h3>
+                <div>
+                  <select id="rightChartGroupSelect" class="select-control" style="padding: 3px 8px; font-size: 12px; width: auto;" onchange="renderCharts()">
+                    <option value="plan_type">แยกตามผลิตภัณฑ์ คอลัมน์ O (plan_type)</option>
+                    <option value="policy_type">แยกตามรหัสผลิตภัณฑ์ คอลัมน์ I (policy_type)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="productChartCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detailed Data Table on Right -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">📋 ตารางแสดงข้อมูลกรมธรรม์ (รายละเอียดตามตัวกรอง)</h2>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">
+                  พบข้อมูล <strong id="detailRowCount">0</strong> รายการ | ค้นหาชื่อผู้เอาประกัน, เลขกรมธรรม์, ทะเบียนรถ ได้ทันที
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                <input type="search" id="tableSearchInput" class="input-control" style="min-width: 200px; padding: 6px 10px;" placeholder="🔎 ค้นหา เลขกรมธรรม์ / ชื่อลูกค้า / ทะเบียนรถ..." oninput="onFilterChange()" />
+                <button type="button" class="btn btn-secondary" onclick="exportToCSV()" title="ส่งออกรายงานข้อมูลกรมธรรม์ในรูปแบบ CSV (Excel)">
+                  📥 ส่งออกรายงาน (CSV)
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="printReport()" title="พิมพ์รายงานสรุปผลหน้าแดชบอร์ด">
+                  🖨️ พิมพ์รายงาน (Print)
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrapper" style="max-height: 520px;">
+              <table id="rightDetailTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>วันที่ทำรายการ (D: tdate)</th>
+                    <th>เลขกรมธรรม์ (B: policy)</th>
+                    <th>ประเภท (C)</th>
+                    <th>ผลิตภัณฑ์ (I: policy_type)</th>
+                    <th>กลุ่มแผน (O: plan_type)</th>
+                    <th>รหัสแผน (M: plan_code)</th>
+                    <th>ชื่อผู้เอาประกันภัย (AI: INSURED)</th>
+                    <th>ทะเบียนรถ (AJ: VEH_NBR)</th>
+                    <th class="num">ยอดเงินเบี้ยรวม (P: gross_prem)</th>
+                    <th class="num">ทุนประกัน (Q: sum_insure)</th>
+                  </tr>
+                </thead>
+                <tbody id="rightDetailTbody"></tbody>
+                <tfoot id="rightDetailTfoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 2: DATA IMPORT & VALIDATION ==================== -->
+    <div id="viewImport" class="hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">📥 นำเข้าข้อมูลใหม่ (CSV) / ตรวจสอบโครงสร้างข้อมูล 36 คอลัมน์ &amp; อัปเดตเข้า Google Sheet</h2>
+          <span class="badge-col">ระบบตรวจสอบความถูกต้องอัตโนมัติ</span>
+        </div>
+
+        <p style="margin-top: 0; color: var(--muted);">
+          คุณสามารถเลือกไฟล์ CSV ใหม่ที่มีโครงสร้างเดียวกับ <code>CHO_all.csv</code> เพื่อตรวจสอบความถูกต้องของคอลัมน์และตัวเลข ระบบจะแจ้งสถานะการนำเข้าสำเร็จ/ผิดพลาด และ Refresh Dashboard ทันที รวมถึงสามารถกดส่งข้อมูลขึ้น Google Sheet ผ่านฟังก์ชัน <code>setupSheet()</code> ใน GAS ได้โดยไม่ต้องสร้างหัวตารางเอง
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 16px; background: var(--surface-alt); border: 1px dashed var(--border-strong); border-radius: var(--radius);">
+          <input type="file" id="csvFileInput" accept=".csv" class="input-control" style="max-width: 360px;" />
+          <button type="button" class="btn btn-primary" onclick="handleCsvUpload()">
+            ✅ ตรวจสอบและนำเข้าไฟล์ CSV
+          </button>
+          <button type="button" class="btn btn-accent" onclick="syncCurrentDataToGAS()">
+            ☁️ อัปโหลดข้อมูลชุดปัจจุบันเข้า Google Sheets (ผ่าน GAS)
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="restoreEmbeddedDataset()">
+            ↩️ คืนค่าข้อมูลเริ่มต้น (CHO_all.csv)
+          </button>
+        </div>
+
+        <div class="validation-grid" id="validationStatsGrid">
+          <div class="val-item">
+            <div class="val-item-title">สถานะโครงสร้างคอลัมน์ (A - AJ)</div>
+            <div class="val-item-val" id="valColStatus" style="color: var(--success);">ครบ 36 คอลัมน์</div>
+          </div>
+          <div class="val-item">
+            <div class="val-item-title">จำนวนแถวข้อมูลทั้งหมด</div>
+            <div class="val-item-val" id="valRowCount">91 รายการ</div>
+          </div>
+          <div class="val-item">
+            <div class="val-item-title">ตรวจสอบวันที่ (คอลัมน์ D: tdate)</div>
+            <div class="val-item-val" id="valDateStatus" style="color: var(--success);">ถูกต้อง 100%</div>
+          </div>
+          <div class="val-item">
+            <div class="val-item-title">ตรวจสอบตัวเลขเบี้ย (คอลัมน์ P)</div>
+            <div class="val-item-val" id="valPremStatus" style="color: var(--success);">ถูกต้อง 100%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ส่วนแสดงโค้ด Code.gs สำหรับเชื่อมต่อ Google Apps Script -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">⚙️ โค้ด Google Apps Script (Code.gs) สำหรับหลังบ้าน Google Sheet</h3>
+            <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">
+              สคริปต์สมบูรณ์สำหรับเชื่อมโยง Google Sheets ID: <code>1-55gRLr3YllBIhkA__GZ_YOaiS8hDswtQZTIeuGwU88</code>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="copyCodeGs()">
+            📋 คัดลอกโค้ด Code.gs ทั้งหมด
+          </button>
+        </div>
+        <pre class="code-container" id="codeGsBlock"></pre>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">🗂️ โครงสร้างคอลัมน์ทั้งหมด 36 ตัวแปร (สร้างอัตโนมัติผ่าน setupSheet() ใน Code.gs)</h3>
+        </div>
+        <div class="table-wrapper" style="max-height: 360px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th>คอลัมน์ Excel/Sheet</th>
+                <th>ชื่อตัวแปร (Header)</th>
+                <th>บทบาทในระบบรายงาน ชูเกียรติ ลิสซิ่ง</th>
+                <th>ตัวอย่างข้อมูลจริง</th>
+              </tr>
+            </thead>
+            <tbody id="schemaTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: CODE.GS ==================== -->
+    <div id="viewCode" class="hidden">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">⚙️ ไฟล์ Code.gs สำหรับ Google Apps Script (สมบูรณ์ พร้อมใช้งานจริง)</h2>
+            <div style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">
+              เชื่อมกับ Google Sheet ID: <code>1-55gRLr3YllBIhkA__GZ_YOaiS8hDswtQZTIeuGwU88</code> พร้อมฟังก์ชัน <code>setupSheet()</code> สร้างหัวตาราง 36 คอลัมน์อัตโนมัติ
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="copyCodeGs()">
+            📋 คัดลอกโค้ด Code.gs ทั้งหมด
+          </button>
+        </div>
+
+        <div style="background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px;">
+          <strong style="color: var(--brand-dark);">📌 วิธีติดตั้งและ Deploy ไฟล์ Code.gs เพื่อนำ URL มาใส่ใน Dashboard:</strong>
+          <ol class="step-list" style="margin-top: 8px;">
+            <li>เปิดไฟล์ Google Sheets ของคุณ (<a href="https://docs.google.com/spreadsheets/d/1-55gRLr3YllBIhkA__GZ_YOaiS8hDswtQZTIeuGwU88/edit?usp=sharing" target="_blank" rel="noopener" style="color: var(--brand); font-weight: 600;">คลิกที่นี่เพื่อเปิด Sheet</a>) แล้วไปที่เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong></li>
+            <li>ลบโค้ดเดิมในไฟล์ <code>Code.gs</code> ออกทั้งหมด แล้ววางโค้ดด้านล่างนี้ลงไป กดบันทึก (Ctrl+S)</li>
+            <li>สามารถเลือกฟังก์ชัน <code>setupSheet</code> ด้านบนแล้วกด <strong>Run</strong> เพื่อสร้างหัวตารางครบทั้ง 36 คอลัมน์ (A-AJ) อัตโนมัติ (หรือเมื่อส่งข้อมูลจากหน้าเว็บ ระบบจะเรียก <code>setupSheet()</code> ให้อัตโนมัติ)</li>
+            <li>คลิกปุ่ม <strong>การทำให้ใช้งานได้ (Deploy) &gt; การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong></li>
+            <li>เลือกประเภทเป็น <strong>เว็บแอป (Web app)</strong> ตั้งค่า <em>Execute as: Me (ตัวเอง)</em> และ <em>Who has access: Anyone (ทุกคน)</em> จากนั้นกด Deploy</li>
+            <li>คัดลอก <strong>Web App URL</strong> ที่ได้ มาวางในช่อง <strong>GAS Web App URL</strong> ด้านบนของหน้าเว็บนี้ แล้วกดดึงข้อมูลหรือส่งข้อมูลได้ทันที</li>
+          </ol>
+        </div>
+
+        <pre class="code-container" id="codeGsBlock"></pre>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Embedded Initial Data from CHO_all.csv -->
+  <script id="app-data" type="application/json">[{"rn": "188478331", "policy": "53300000029-26N10", "type": "POL", "tdate": "2026-12-04 00:00:00.000", "post_date": "2026-12-04 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-04 00:00:00.000", "xdate": "2027-12-04 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "50400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.350", "ppol_nbr": "53300000029-26N10", "INSURED": "โซเฟีย บือแน", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 50400.0, "tdate_day": "2026-12-04", "tdate_month": "2026-12"}, {"rn": "188478335", "policy": "53300000033-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "50400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.353", "ppol_nbr": "53300000033-26N10", "INSURED": "มารีเยาะ สะแต", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 50400.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478339", "policy": "53300000037-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-06 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "50400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.353", "ppol_nbr": "53300000037-26N10", "INSURED": "นงนุช เร็วสูงเนิน", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 50400.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478340", "policy": "53300000038-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-07 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "50400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.357", "ppol_nbr": "53300000038-26N10", "INSURED": "อันวา โต๊ะแวะ", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 50400.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478766", "policy": "6700009469-26N10", "type": "POL", "tdate": "2026-12-04 00:00:00.000", "post_date": "2026-12-04 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-04 00:00:00.000", "xdate": "2027-12-04 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.590", "ppol_nbr": "6700009469-26N10", "INSURED": "โซเฟีย บือแน", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-04", "tdate_month": "2026-12"}, {"rn": "188478770", "policy": "6700009473-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.593", "ppol_nbr": "6700009473-26N10", "INSURED": "มารีเยาะ สะแต", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478771", "policy": "6700009474-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.593", "ppol_nbr": "6700009474-26N10", "INSURED": "อารูฟานเวาะ แม", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478774", "policy": "6700009477-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-07 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.593", "ppol_nbr": "6700009477-26N10", "INSURED": "อันวา โต๊ะแวะ", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478775", "policy": "6700009478-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-07 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.597", "ppol_nbr": "6700009478-26N10", "INSURED": "ดีนอไอดี อาแว", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478783", "policy": "6700009486-26N10", "type": "POL", "tdate": "2026-12-10 00:00:00.000", "post_date": "2026-12-10 00:00:00.000", "agree_date": "2026-12-10 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.600", "ppol_nbr": "6700009486-26N10", "INSURED": "มายุนะ เจะเลาะมะสะเอะ", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-10", "tdate_month": "2026-12"}, {"rn": "4181656", "policy": "VM5-3400171288-26N10", "type": "POL", "tdate": "2026-08-17 00:00:00.000", "post_date": "2026-08-17 00:00:00.000", "agree_date": "2026-08-17 00:00:00.000", "edate": "2026-08-17 00:00:00.000", "xdate": "2027-08-17 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "Online-2P-MotorcycleN20-610-1to3Y-125CC", "plan_desc": "P2S1610C1 เบี้ย 2500", "plan_type": "VM5", "gross_prem": "2327.00", "sum_insure": "10000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "610", "veh_code": "", "veh_model": "HON*0179", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-09-12 04:30:49.533", "ppol_nbr": "VM5-3400171288-26N10", "INSURED": "เจะรอซีด๊ะ เจ๊ะเด็ง", "VEH_NBR": "1กร3931ปน", "gross_prem_num": 2327.0, "sum_insure_num": 10000.0, "tdate_day": "2026-08-17", "tdate_month": "2026-08"}, {"rn": "188603339", "policy": "VM5-3100442189-26N10-0001", "type": "END", "tdate": "2026-11-16 00:00:00.000", "post_date": "2026-11-16 00:00:00.000", "agree_date": "2026-11-16 00:00:00.000", "edate": "2026-11-16 00:00:00.000", "xdate": "2027-11-16 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-320Y69", "plan_desc": "2พลัสกระบะ เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 8,500.08 บาท", "plan_type": "VM5", "gross_prem": "-7912.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "", "veh_model": "TOY*0118", "veh_group": "3", "end_type": "5", "rtn_prem": "0.00", "pol_nbr": "VM5-3100442189-26N10", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:06.440", "ppol_nbr": "VM5-3100442189-26N10", "INSURED": "มะซากี วาอายีตา", "VEH_NBR": "บจ8971ยล", "gross_prem_num": -7912.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-16", "tdate_month": "2026-11"}, {"rn": "3488589", "policy": "VM3-3100384296-26N10", "type": "POL", "tdate": "2026-05-09 00:00:00.000", "post_date": "2026-05-09 00:00:00.000", "agree_date": "2026-05-09 00:00:00.000", "edate": "2026-05-26 00:00:00.000", "xdate": "2027-05-26 00:00:00.000", "policy_type": "03", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "V03110", "plan_desc": "รถเก๋ง ไม่เกิน 2000 CC ประเภท 3 เบี้ย 1800", "plan_type": "VM3", "gross_prem": "1676.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "NET*0002", "veh_group": "2", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "ONL0717", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM3-3100384296-26N10", "INSURED": "ปัทมาสน์ หม่าเหร็ม", "VEH_NBR": "งบ 5466สข", "gross_prem_num": 1676.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-09", "tdate_month": "2026-05"}, {"rn": "188478330", "policy": "53300000028-26N10", "type": "POL", "tdate": "2026-12-02 00:00:00.000", "post_date": "2026-12-02 00:00:00.000", "agree_date": "2026-12-02 00:00:00.000", "edate": "2026-12-02 00:00:00.000", "xdate": "2027-12-02 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "50400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.350", "ppol_nbr": "53300000028-26N10", "INSURED": "สุรินทร์ ดอเล๊าะ", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 50400.0, "tdate_day": "2026-12-02", "tdate_month": "2026-12"}, {"rn": "188478334", "policy": "53300000032-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "54400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.350", "ppol_nbr": "53300000032-26N10", "INSURED": "อาแซ กะโด", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 54400.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478341", "policy": "53300000039-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-07 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE03_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "1507.02", "sum_insure": "28200.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "904.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.357", "ppol_nbr": "53300000039-26N10", "INSURED": "ดีนอไอดี อาแว", "VEH_NBR": "", "gross_prem_num": 1507.02, "sum_insure_num": 28200.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478346", "policy": "53300000044-26N10", "type": "POL", "tdate": "2026-12-10 00:00:00.000", "post_date": "2026-12-10 00:00:00.000", "agree_date": "2026-12-10 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "50400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.360", "ppol_nbr": "53300000044-26N10", "INSURED": "มายุนะ เจะเลาะมะสะเอะ", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 50400.0, "tdate_day": "2026-12-10", "tdate_month": "2026-12"}, {"rn": "188478767", "policy": "6700009470-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-04 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.590", "ppol_nbr": "6700009470-26N10", "INSURED": "นัสรียะห์ ลือบาฮางุ", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478768", "policy": "6700009471-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.590", "ppol_nbr": "6700009471-26N10", "INSURED": "อัซม๊ะ สาหะ", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478773", "policy": "6700009476-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-06 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.593", "ppol_nbr": "6700009476-26N10", "INSURED": "นงนุช เร็วสูงเนิน", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478782", "policy": "6700009485-26N10", "type": "POL", "tdate": "2026-12-10 00:00:00.000", "post_date": "2026-12-10 00:00:00.000", "agree_date": "2026-12-09 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.600", "ppol_nbr": "6700009485-26N10", "INSURED": "อับดุลกอวี หะยีดือราซิง", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-10", "tdate_month": "2026-12"}, {"rn": "188590619", "policy": "VM1-3100446146-26N10", "type": "POL", "tdate": "2026-12-01 00:00:00.000", "post_date": "2026-12-01 00:00:00.000", "agree_date": "2026-11-30 00:00:00.000", "edate": "2026-11-30 00:00:00.000", "xdate": "2027-11-30 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_11UP-110-AGUPC-Y69", "plan_desc": "SMART Choice ป้าย ตจว รหัส 110 อายุรถ 11-15 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "11170.00", "sum_insure": "350000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "HON*0286", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:57.157", "ppol_nbr": "VM1-3100446146-26N10", "INSURED": "ฐิตินันท์  มั่นคง", "VEH_NBR": "ขธ7309สข", "gross_prem_num": 11170.0, "sum_insure_num": 350000.0, "tdate_day": "2026-12-01", "tdate_month": "2026-12"}, {"rn": "3249948", "policy": "VM1-3100381190-26N10", "type": "POL", "tdate": "2026-04-28 00:00:00.000", "post_date": "2026-04-28 00:00:00.000", "agree_date": "2026-04-28 00:00:00.000", "edate": "2026-05-02 00:00:00.000", "xdate": "2027-05-02 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_7up-110", "plan_desc": "รถเก๋ง 8-10 ปี LG", "plan_type": "VM1", "gross_prem": "15824.00", "sum_insure": "580000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "TOY*0153", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-05-12 05:08:43.777", "ppol_nbr": "VM1-3100381190-26N10", "INSURED": "นพดล ขาวสังข์ ", "VEH_NBR": "9กย7471กท", "gross_prem_num": 15824.0, "sum_insure_num": 580000.0, "tdate_day": "2026-04-28", "tdate_month": "2026-04"}, {"rn": "4282119", "policy": "CTP-3205816359-26N10", "type": "POL", "tdate": "2026-09-07 00:00:00.000", "post_date": "2026-09-07 00:00:00.000", "agree_date": "2026-09-07 00:00:00.000", "edate": "2026-09-07 00:00:00.000", "xdate": "2027-09-07 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-10-12 04:29:01.717", "ppol_nbr": "CTP-3205816359-26N10", "INSURED": "สุทธิพงษ์  เพชรจำรัส", "VEH_NBR": "งบ5792สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-09-07", "tdate_month": "2026-09"}, {"rn": "188478333", "policy": "53300000031-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "46500.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.350", "ppol_nbr": "53300000031-26N10", "INSURED": "อัซม๊ะ สาหะ", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 46500.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478342", "policy": "53300000040-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-07 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "54400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.357", "ppol_nbr": "53300000040-26N10", "INSURED": "มัรตีย์ อาแย", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 54400.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "3249972", "policy": "VM1-3100381300-26N10", "type": "POL", "tdate": "2026-04-28 00:00:00.000", "post_date": "2026-04-28 00:00:00.000", "agree_date": "2026-04-28 00:00:00.000", "edate": "2026-05-05 00:00:00.000", "xdate": "2027-05-05 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MATCH-VIP110", "plan_desc": "โครงการแมทเบี้ย รถเก๋ง 110 VIP ", "plan_type": "VM1", "gross_prem": "11636.00", "sum_insure": "310000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-05-12 05:08:43.777", "ppol_nbr": "VM1-3100381300-26N10", "INSURED": "ซาอูนี สะอะ", "VEH_NBR": "งฉ9457สข", "gross_prem_num": 11636.0, "sum_insure_num": 310000.0, "tdate_day": "2026-04-28", "tdate_month": "2026-04"}, {"rn": "188603338", "policy": "VM5-3100442189-26N10", "type": "POL", "tdate": "2026-11-16 00:00:00.000", "post_date": "2026-11-16 00:00:00.000", "agree_date": "2026-11-16 00:00:00.000", "edate": "2026-11-16 00:00:00.000", "xdate": "2027-11-16 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-320Y69", "plan_desc": "2พลัสกระบะ เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 8,500.08 บาท", "plan_type": "VM5", "gross_prem": "7912.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "", "veh_model": "TOY*0118", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:06.440", "ppol_nbr": "VM5-3100442189-26N10", "INSURED": "มะซากี วาอายีตา", "VEH_NBR": "บจ8971ยล", "gross_prem_num": 7912.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-16", "tdate_month": "2026-11"}, {"rn": "188603351", "policy": "VM5-3100442209-26N10-0001", "type": "END", "tdate": "2026-11-19 00:00:00.000", "post_date": "2026-11-19 00:00:00.000", "agree_date": "2026-12-13 00:00:00.000", "edate": "2026-12-13 00:00:00.000", "xdate": "2027-12-13 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-320Y69", "plan_desc": "2พลัสกระบะ เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 8,500.08 บาท", "plan_type": "VM5", "gross_prem": "-7912.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "", "veh_model": "TOY*0118", "veh_group": "3", "end_type": "5", "rtn_prem": "0.00", "pol_nbr": "VM5-3100442209-26N10", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:06.450", "ppol_nbr": "VM5-3100442209-26N10", "INSURED": "มะซากี วาอายีตา", "VEH_NBR": "บจ8971ยล", "gross_prem_num": -7912.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-19", "tdate_month": "2026-11"}, {"rn": "3486460", "policy": "VM1-3100386825-26N10", "type": "POL", "tdate": "2026-05-19 00:00:00.000", "post_date": "2026-05-19 00:00:00.000", "agree_date": "2026-05-19 00:00:00.000", "edate": "2026-05-27 00:00:00.000", "xdate": "2027-05-27 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_UNDER11-110-BROUPC-Y69", "plan_desc": "SMART Choice สำหรับ BROKER_UPC รหัส 110 อายุรถ 1-10 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "14894.00", "sum_insure": "580000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "TOY*0196", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM1-3100386825-26N10", "INSURED": "กฤตธัช นุ่นกะสิกุล", "VEH_NBR": "งพ8390สข", "gross_prem_num": 14894.0, "sum_insure_num": 580000.0, "tdate_day": "2026-05-19", "tdate_month": "2026-05"}, {"rn": "3346355", "policy": "CTP-3205265251-26N10", "type": "POL", "tdate": "2026-05-05 00:00:00.000", "post_date": "2026-05-05 00:00:00.000", "agree_date": "2026-05-05 00:00:00.000", "edate": "2026-06-11 00:00:00.000", "xdate": "2027-06-11 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "ISU*0184", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205265251-26N10", "INSURED": "ปวันชญา ชุ่มดวงใจ", "VEH_NBR": "งต7135สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-05", "tdate_month": "2026-05"}, {"rn": "4361389", "policy": "CTP-3205894324-26N10", "type": "POL", "tdate": "2026-09-26 00:00:00.000", "post_date": "2026-09-26 00:00:00.000", "agree_date": "2026-09-26 00:00:00.000", "edate": "2026-09-26 00:00:00.000", "xdate": "2027-09-26 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.40A", "plan_desc": "4,000 Kg", "plan_type": "AC2", "gross_prem": "900.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "1.40", "veh_model": "MIT*0081", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "ONL0717", "user_counter": "", "remark": "", "date_import": "2026-10-12 04:29:01.717", "ppol_nbr": "CTP-3205894324-26N10", "INSURED": "ไซนุง จะปะกิยา", "VEH_NBR": "บน1558ปน", "gross_prem_num": 900.0, "sum_insure_num": 0.0, "tdate_day": "2026-09-26", "tdate_month": "2026-09"}, {"rn": "188606732", "policy": "VM5-3100449605-27N10", "type": "POL", "tdate": "2026-12-09 00:00:00.000", "post_date": "2026-12-09 00:00:00.000", "agree_date": "2026-12-09 00:00:00.000", "edate": "2027-02-06 00:00:00.000", "xdate": "2028-02-06 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "PG25_P2S10110Y69", "plan_desc": "2Plus  รถเก๋ง ไม่เกิน 2000 CC ทุน 100,000 เบี้ย 5500", "plan_type": "VM5", "gross_prem": "5120.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPNAP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:09.073", "ppol_nbr": "VM5-3100449605-27N10", "INSURED": "มารีฮะ บาบาที", "VEH_NBR": "ฆฒ8676กท", "gross_prem_num": 5120.0, "sum_insure_num": 100000.0, "tdate_day": "2026-12-09", "tdate_month": "2026-12"}, {"rn": "3717588", "policy": "VM1-3100396527-26N10", "type": "POL", "tdate": "2026-06-09 00:00:00.000", "post_date": "2026-06-09 00:00:00.000", "agree_date": "2026-06-05 00:00:00.000", "edate": "2026-06-08 00:00:00.000", "xdate": "2027-06-08 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_UNDER11-110-BROUPC-Y69", "plan_desc": "SMART Choice สำหรับ BROKER_UPC รหัส 110 อายุรถ 1-10 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "15453.00", "sum_insure": "270000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MG*0007", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-07-12 05:09:17.567", "ppol_nbr": "VM1-3100396527-26N10", "INSURED": "แวกอลีเยาะ เจ๊ะอุบง", "VEH_NBR": "กฉ8076ปน", "gross_prem_num": 15453.0, "sum_insure_num": 270000.0, "tdate_day": "2026-06-09", "tdate_month": "2026-06"}, {"rn": "188478332", "policy": "53300000030-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-04 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "54400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.350", "ppol_nbr": "53300000030-26N10", "INSURED": "นัสรียะห์ ลือบาฮางุ", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 54400.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478336", "policy": "53300000034-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE03_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "1507.02", "sum_insure": "36400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "904.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.353", "ppol_nbr": "53300000034-26N10", "INSURED": "อารูฟานเวาะ แม", "VEH_NBR": "", "gross_prem_num": 1507.02, "sum_insure_num": 36400.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478772", "policy": "6700009475-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.593", "ppol_nbr": "6700009475-26N10", "INSURED": "ซอฟฟาร์ และแว", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188572020", "policy": "CTP-3206062307-26N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2026-12-11 00:00:00.000", "xdate": "2027-12-11 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0053", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPNAP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:43.660", "ppol_nbr": "CTP-3206062307-26N10", "INSURED": "โกวิท ชัยวนนท์", "VEH_NBR": "กข3335ปน", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "3802147", "policy": "CTP-3205301912-26N10-0001", "type": "END", "tdate": "2026-07-31 00:00:00.000", "post_date": "2026-07-31 00:00:00.000", "agree_date": "2026-06-19 00:00:00.000", "edate": "2026-06-19 00:00:00.000", "xdate": "2027-06-19 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "0.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "NETA*R0001", "veh_group": "2", "end_type": "1", "rtn_prem": "0.00", "pol_nbr": "CTP-3205301912-26N10", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-08-12 05:10:03.010", "ppol_nbr": "CTP-3205301912-26N10", "INSURED": "ภูริวัจน์ นิธินันท์พิบูล", "VEH_NBR": "กท7245ปน", "gross_prem_num": 0.0, "sum_insure_num": 0.0, "tdate_day": "2026-07-31", "tdate_month": "2026-07"}, {"rn": "3945552", "policy": "VM3-3100385204-26N10-0001", "type": "END", "tdate": "2026-07-31 00:00:00.000", "post_date": "2026-07-31 00:00:00.000", "agree_date": "2026-06-19 00:00:00.000", "edate": "2026-06-19 00:00:00.000", "xdate": "2027-06-19 00:00:00.000", "policy_type": "03", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "V03110", "plan_desc": "รถเก๋ง ไม่เกิน 2000 CC ประเภท 3 เบี้ย 1800", "plan_type": "VM3", "gross_prem": "0.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "NETA*R0001", "veh_group": "2", "end_type": "1", "rtn_prem": "0.00", "pol_nbr": "VM3-3100385204-26N10", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-08-12 05:10:03.010", "ppol_nbr": "VM3-3100385204-26N10", "INSURED": "ภูริวัจน์ นิธินันท์พิบูล", "VEH_NBR": "กท7245ปน", "gross_prem_num": 0.0, "sum_insure_num": 0.0, "tdate_day": "2026-07-31", "tdate_month": "2026-07"}, {"rn": "4168771", "policy": "VM1-3100419231-26N10", "type": "POL", "tdate": "2026-08-27 00:00:00.000", "post_date": "2026-08-27 00:00:00.000", "agree_date": "2026-08-25 00:00:00.000", "edate": "2026-08-25 00:00:00.000", "xdate": "2027-08-25 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MKTGV1_UNDER11-320-AGUPC-Y69", "plan_desc": "SMART Choice ป้ายตจว รหัส 320 อายุรถ 1-10 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "14428.00", "sum_insure": "610000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "", "veh_model": "FOR*0106", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-09-12 04:30:49.533", "ppol_nbr": "VM1-3100419231-26N10", "INSURED": "จำรูญ ยัฆพันธ์", "VEH_NBR": "บน4973ปน", "gross_prem_num": 14428.0, "sum_insure_num": 610000.0, "tdate_day": "2026-08-27", "tdate_month": "2026-08"}, {"rn": "188590819", "policy": "VM1-3100447318-26N10", "type": "POL", "tdate": "2026-12-03 00:00:00.000", "post_date": "2026-12-03 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-30 00:00:00.000", "xdate": "2027-12-30 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_UNDER11-110-AGUPC-Y69", "plan_desc": "SMART Choice ป้าย ตจว รหัส 110 อายุรถ 1-10 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "15824.00", "sum_insure": "450000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:57.307", "ppol_nbr": "VM1-3100447318-26N10", "INSURED": "รัชวัตร ป.ปาน", "VEH_NBR": "กท9522ยล", "gross_prem_num": 15824.0, "sum_insure_num": 450000.0, "tdate_day": "2026-12-03", "tdate_month": "2026-12"}, {"rn": "188591070", "policy": "VM1-3100449541-26N10", "type": "POL", "tdate": "2026-12-09 00:00:00.000", "post_date": "2026-12-09 00:00:00.000", "agree_date": "2026-12-09 00:00:00.000", "edate": "2026-12-30 00:00:00.000", "xdate": "2027-12-30 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MATCH110", "plan_desc": "โครงการแมทเบี้ย รถเก๋ง 110", "plan_type": "VM1", "gross_prem": "16452.00", "sum_insure": "720000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "FOR*0086", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MTUARN", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:57.487", "ppol_nbr": "VM1-3100449541-26N10", "INSURED": "มาริยำ ตาเละ", "VEH_NBR": "ขก7700สข", "gross_prem_num": 16452.0, "sum_insure_num": 720000.0, "tdate_day": "2026-12-09", "tdate_month": "2026-12"}, {"rn": "3383943", "policy": "CTP-3205301912-26N10", "type": "POL", "tdate": "2026-05-13 00:00:00.000", "post_date": "2026-05-13 00:00:00.000", "agree_date": "2026-05-13 00:00:00.000", "edate": "2026-06-19 00:00:00.000", "xdate": "2027-06-19 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "NETA*R0001", "veh_group": "2", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205301912-26N10", "INSURED": "ภูริวัจน์ นิธินันท์พิบูล", "VEH_NBR": "กท7245ปน", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-13", "tdate_month": "2026-05"}, {"rn": "188601645", "policy": "VM5-3100438471-26N10", "type": "POL", "tdate": "2026-11-04 00:00:00.000", "post_date": "2026-11-04 00:00:00.000", "agree_date": "2026-11-04 00:00:00.000", "edate": "2026-11-04 00:00:00.000", "xdate": "2027-11-04 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-110Y69", "plan_desc": "2พลัสรถเก๋งไม่เกิน 2,000 CC เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 7,500.70 บาท", "plan_type": "VM5", "gross_prem": "6982.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "HON*0107", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:05.180", "ppol_nbr": "VM5-3100438471-26N10", "INSURED": "ภรณี  ไชยนรินทร์", "VEH_NBR": "กธ1396ปน", "gross_prem_num": 6982.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-04", "tdate_month": "2026-11"}, {"rn": "188604954", "policy": "VM5-3100445860-26N10", "type": "POL", "tdate": "2026-11-30 00:00:00.000", "post_date": "2026-11-30 00:00:00.000", "agree_date": "2026-11-30 00:00:00.000", "edate": "2026-11-30 00:00:00.000", "xdate": "2027-11-30 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-110Y69", "plan_desc": "2พลัสรถเก๋งไม่เกิน 2,000 CC เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 7,500.70 บาท", "plan_type": "VM5", "gross_prem": "6982.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "HON*0107", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:07.627", "ppol_nbr": "VM5-3100445860-26N10", "INSURED": "ภัทรามาส  ภิวงศ์", "VEH_NBR": "5กง3778กท", "gross_prem_num": 6982.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-30", "tdate_month": "2026-11"}, {"rn": "188574731", "policy": "CTP-3206064980-27N10", "type": "POL", "tdate": "2026-12-09 00:00:00.000", "post_date": "2026-12-09 00:00:00.000", "agree_date": "2026-12-09 00:00:00.000", "edate": "2027-02-06 00:00:00.000", "xdate": "2028-02-06 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPNAP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:45.620", "ppol_nbr": "CTP-3206064980-27N10", "INSURED": "มารีฮะ บาบาที", "VEH_NBR": "ฆฒ8676กท", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-12-09", "tdate_month": "2026-12"}, {"rn": "3488993", "policy": "VM3-3100385204-26N10", "type": "POL", "tdate": "2026-05-13 00:00:00.000", "post_date": "2026-05-13 00:00:00.000", "agree_date": "2026-05-13 00:00:00.000", "edate": "2026-06-19 00:00:00.000", "xdate": "2027-06-19 00:00:00.000", "policy_type": "03", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "V03110", "plan_desc": "รถเก๋ง ไม่เกิน 2000 CC ประเภท 3 เบี้ย 1800", "plan_type": "VM3", "gross_prem": "1676.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "NETA*R0001", "veh_group": "2", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM3-3100385204-26N10", "INSURED": "ภูริวัจน์ นิธินันท์พิบูล", "VEH_NBR": "กท7245ปน", "gross_prem_num": 1676.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-13", "tdate_month": "2026-05"}, {"rn": "188478347", "policy": "53300000045-26N10", "type": "POL", "tdate": "2026-12-10 00:00:00.000", "post_date": "2026-12-10 00:00:00.000", "agree_date": "2026-12-10 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE05_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "3257.03", "sum_insure": "78400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1954.22", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.360", "ppol_nbr": "53300000045-26N10", "INSURED": "ฮูดา บากา", "VEH_NBR": "", "gross_prem_num": 3257.03, "sum_insure_num": 78400.0, "tdate_day": "2026-12-10", "tdate_month": "2026-12"}, {"rn": "188478762", "policy": "6700009465-26N10", "type": "POL", "tdate": "2026-12-02 00:00:00.000", "post_date": "2026-12-02 00:00:00.000", "agree_date": "2026-12-02 00:00:00.000", "edate": "2026-12-02 00:00:00.000", "xdate": "2027-12-02 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.590", "ppol_nbr": "6700009465-26N10", "INSURED": "สุรินทร์ ดอเล๊าะ", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-02", "tdate_month": "2026-12"}, {"rn": "3249874", "policy": "VM1-3100380877-26N10", "type": "POL", "tdate": "2026-04-27 00:00:00.000", "post_date": "2026-04-27 00:00:00.000", "agree_date": "2026-04-24 00:00:00.000", "edate": "2026-04-24 00:00:00.000", "xdate": "2027-04-24 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MATCH-VIP110", "plan_desc": "โครงการแมทเบี้ย รถเก๋ง 110 VIP ", "plan_type": "VM1", "gross_prem": "11636.00", "sum_insure": "260000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-05-12 05:08:43.777", "ppol_nbr": "VM1-3100380877-26N10", "INSURED": "สุรสิทธิ์ พรหมศิริพัฒน์", "VEH_NBR": "ขพ1696สข", "gross_prem_num": 11636.0, "sum_insure_num": 260000.0, "tdate_day": "2026-04-27", "tdate_month": "2026-04"}, {"rn": "4384098", "policy": "VM1-3100423409-26N10", "type": "POL", "tdate": "2026-09-09 00:00:00.000", "post_date": "2026-09-09 00:00:00.000", "agree_date": "2026-09-07 00:00:00.000", "edate": "2026-09-07 00:00:00.000", "xdate": "2027-09-07 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPB-COVERAGE-SEDAN-110", "plan_desc": "แบบความคุ้มครอง รถเก๋ง 110", "plan_type": "VM1", "gross_prem": "11939.00", "sum_insure": "340000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MTUVEE", "user_counter": "", "remark": "", "date_import": "2026-10-12 04:29:01.717", "ppol_nbr": "VM1-3100423409-26N10", "INSURED": "สุทธิพงษ์  เพชรจำรัส", "VEH_NBR": "งบ5792สข", "gross_prem_num": 11939.0, "sum_insure_num": 340000.0, "tdate_day": "2026-09-09", "tdate_month": "2026-09"}, {"rn": "4384260", "policy": "VM1-3100424794-26N10", "type": "POL", "tdate": "2026-09-14 00:00:00.000", "post_date": "2026-09-14 00:00:00.000", "agree_date": "2026-09-12 00:00:00.000", "edate": "2026-09-12 00:00:00.000", "xdate": "2027-09-12 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_UNDER11-110-AGUPC-Y69", "plan_desc": "SMART Choice ป้าย ตจว รหัส 110 อายุรถ 1-10 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "12566.00", "sum_insure": "340000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "HON*0029", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-10-12 04:29:01.717", "ppol_nbr": "VM1-3100424794-26N10", "INSURED": "ณัฐนินท์  ณัฐศิริศรีกุล", "VEH_NBR": "ขอ8911สข", "gross_prem_num": 12566.0, "sum_insure_num": 340000.0, "tdate_day": "2026-09-14", "tdate_month": "2026-09"}, {"rn": "188603350", "policy": "VM5-3100442209-26N10", "type": "POL", "tdate": "2026-11-16 00:00:00.000", "post_date": "2026-11-16 00:00:00.000", "agree_date": "2026-11-16 00:00:00.000", "edate": "2026-12-13 00:00:00.000", "xdate": "2027-12-13 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-320Y69", "plan_desc": "2พลัสกระบะ เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 8,500.08 บาท", "plan_type": "VM5", "gross_prem": "7912.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "", "veh_model": "TOY*0118", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:06.450", "ppol_nbr": "VM5-3100442209-26N10", "INSURED": "มะซากี วาอายีตา", "VEH_NBR": "บจ8971ยล", "gross_prem_num": 7912.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-16", "tdate_month": "2026-11"}, {"rn": "188572091", "policy": "CTP-3206062377-26N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2026-12-08 00:00:00.000", "xdate": "2027-12-08 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "FOR*0086", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPNAP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:43.710", "ppol_nbr": "CTP-3206062377-26N10", "INSURED": "มาริยำ ตาเละ", "VEH_NBR": "ขก7700สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "3365662", "policy": "CTP-3205284063-26N10", "type": "POL", "tdate": "2026-05-09 00:00:00.000", "post_date": "2026-05-09 00:00:00.000", "agree_date": "2026-05-09 00:00:00.000", "edate": "2026-05-26 00:00:00.000", "xdate": "2027-05-26 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "NET*0002", "veh_group": "2", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "ONL0717", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205284063-26N10", "INSURED": "ปัทมาสน์   หม่าเหร็ม", "VEH_NBR": "งบ5466สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-09", "tdate_month": "2026-05"}, {"rn": "3718037", "policy": "VM1-3100399882-26N10", "type": "POL", "tdate": "2026-06-22 00:00:00.000", "post_date": "2026-06-22 00:00:00.000", "agree_date": "2026-06-18 00:00:00.000", "edate": "2026-06-18 00:00:00.000", "xdate": "2027-06-18 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_UNDER11-110-AGUPC-Y69", "plan_desc": "SMART Choice สำหรับ Agent_UPC รหัส 110 อายุรถ 1-10 ปี ซ่อมอู่", "plan_type": "VM1", "gross_prem": "15732.00", "sum_insure": "490000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "HON*0120", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-07-12 05:09:17.567", "ppol_nbr": "VM1-3100399882-26N10", "INSURED": "ยูไรดา ทิพยไพศาล", "VEH_NBR": "งน9873สข", "gross_prem_num": 15732.0, "sum_insure_num": 490000.0, "tdate_day": "2026-06-22", "tdate_month": "2026-06"}, {"rn": "3486138", "policy": "VM1-3100384619-26N10", "type": "POL", "tdate": "2026-05-11 00:00:00.000", "post_date": "2026-05-11 00:00:00.000", "agree_date": "2026-05-11 00:00:00.000", "edate": "2026-05-20 00:00:00.000", "xdate": "2027-05-20 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MATCH-VIP110", "plan_desc": "โครงการแมทเบี้ย รถเก๋ง 110 VIP ", "plan_type": "VM1", "gross_prem": "11636.00", "sum_insure": "220000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0037", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM1-3100384619-26N10", "INSURED": "อาทิยา แวยูโซะ", "VEH_NBR": "ขร7704สข", "gross_prem_num": 11636.0, "sum_insure_num": 220000.0, "tdate_day": "2026-05-11", "tdate_month": "2026-05"}, {"rn": "3486215", "policy": "VM1-3100385010-26N10", "type": "POL", "tdate": "2026-05-12 00:00:00.000", "post_date": "2026-05-12 00:00:00.000", "agree_date": "2026-05-12 00:00:00.000", "edate": "2026-05-15 00:00:00.000", "xdate": "2027-05-15 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "V1D-UPC", "plan_desc": "GOOD Deal ซ่อมห้าง (รถเก๋งตจว.) ", "plan_type": "VM1", "gross_prem": "21410.00", "sum_insure": "550000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0037", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM1-3100385010-26N10", "INSURED": "นูรีฮัน ยูโซะ", "VEH_NBR": "กท4282ยล", "gross_prem_num": 21410.0, "sum_insure_num": 550000.0, "tdate_day": "2026-05-12", "tdate_month": "2026-05"}, {"rn": "188605587", "policy": "VM5-3100447238-26N10", "type": "POL", "tdate": "2026-12-03 00:00:00.000", "post_date": "2026-12-03 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-31 00:00:00.000", "xdate": "2027-12-31 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "SS-V2Plus-S10-2000CC", "plan_desc": "2 Plus  รถเก๋ง  ไม่เกิน 2000 CC ทุน 100,000 เบี้ย 6900", "plan_type": "VM5", "gross_prem": "6423.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0100", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MKTKNY", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:08.103", "ppol_nbr": "VM5-3100447238-26N10", "INSURED": "ชลทิชา  เพ็ญสวัสดิ์", "VEH_NBR": "ฌพ2635กท", "gross_prem_num": 6423.0, "sum_insure_num": 100000.0, "tdate_day": "2026-12-03", "tdate_month": "2026-12"}, {"rn": "188605590", "policy": "VM5-3100447243-26N10", "type": "POL", "tdate": "2026-12-03 00:00:00.000", "post_date": "2026-12-03 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-31 00:00:00.000", "xdate": "2027-12-31 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "SS-V2Plus-S10-2000CC", "plan_desc": "2 Plus  รถเก๋ง  ไม่เกิน 2000 CC ทุน 100,000 เบี้ย 6900", "plan_type": "VM5", "gross_prem": "6423.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0100", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MKTKNY", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:08.103", "ppol_nbr": "VM5-3100447243-26N10", "INSURED": "บรรพต กสิพงค์ไพศาล /นางสาวชลทิชา  เพ็ญสวัสดิ์", "VEH_NBR": "ฌพ2635กท", "gross_prem_num": 6423.0, "sum_insure_num": 100000.0, "tdate_day": "2026-12-03", "tdate_month": "2026-12"}, {"rn": "3410091", "policy": "CTP-3205327403-26N10", "type": "POL", "tdate": "2026-05-19 00:00:00.000", "post_date": "2026-05-19 00:00:00.000", "agree_date": "2026-05-19 00:00:00.000", "edate": "2026-05-27 00:00:00.000", "xdate": "2027-05-27 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "TOY*0196", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205327403-26N10", "INSURED": "กฤตธัช นุ่นกะสิกุล", "VEH_NBR": "งพ8390สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-19", "tdate_month": "2026-05"}, {"rn": "3352592", "policy": "CTP-3205271314-26N10", "type": "POL", "tdate": "2026-05-06 00:00:00.000", "post_date": "2026-05-06 00:00:00.000", "agree_date": "2026-05-06 00:00:00.000", "edate": "2026-05-06 00:00:00.000", "xdate": "2027-05-06 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "HON*0026", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205271314-26N10", "INSURED": "เกษรา ภู่ธวัชชัย", "VEH_NBR": "2ขง7736กท", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-06", "tdate_month": "2026-05"}, {"rn": "188559003", "policy": "CTP-3206049529-26N10", "type": "POL", "tdate": "2026-12-02 00:00:00.000", "post_date": "2026-12-02 00:00:00.000", "agree_date": "2026-12-02 00:00:00.000", "edate": "2026-12-30 00:00:00.000", "xdate": "2027-12-30 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:34.260", "ppol_nbr": "CTP-3206049529-26N10", "INSURED": "รัชวัตร ป.ปาน", "VEH_NBR": "กท9522ยล", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-12-02", "tdate_month": "2026-12"}, {"rn": "188606443", "policy": "VM5-3100448881-27N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2027-01-24 00:00:00.000", "xdate": "2028-01-24 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "PG25_P2S10110Y69", "plan_desc": "2Plus  รถเก๋ง ไม่เกิน 2000 CC ทุน 100,000 เบี้ย 5500", "plan_type": "VM5", "gross_prem": "5120.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "TOY*0155", "veh_group": "4", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPNAP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:08.857", "ppol_nbr": "VM5-3100448881-27N10", "INSURED": "ศิวดาติ์ กลิ่นหอม", "VEH_NBR": "งท8729สข", "gross_prem_num": 5120.0, "sum_insure_num": 100000.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "188478344", "policy": "53300000042-26N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2026-12-08 00:00:00.000", "xdate": "2027-12-08 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE05_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "3257.03", "sum_insure": "62400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1954.22", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.357", "ppol_nbr": "53300000042-26N10", "INSURED": "ซัยนับ คาน", "VEH_NBR": "", "gross_prem_num": 3257.03, "sum_insure_num": 62400.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "188478345", "policy": "53300000043-26N10", "type": "POL", "tdate": "2026-12-10 00:00:00.000", "post_date": "2026-12-10 00:00:00.000", "agree_date": "2026-12-09 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "46480.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.360", "ppol_nbr": "53300000043-26N10", "INSURED": "อับดุลกอวี หะยีดือราซิง", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 46480.0, "tdate_day": "2026-12-10", "tdate_month": "2026-12"}, {"rn": "188478769", "policy": "6700009472-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.593", "ppol_nbr": "6700009472-26N10", "INSURED": "อาแซ กะโด", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "3485888", "policy": "VM1-3100383269-26N10", "type": "POL", "tdate": "2026-05-06 00:00:00.000", "post_date": "2026-05-06 00:00:00.000", "agree_date": "2026-05-06 00:00:00.000", "edate": "2026-06-11 00:00:00.000", "xdate": "2027-06-11 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "V1D-UPC", "plan_desc": "GOOD Deal ซ่อมห้าง (รถเก๋งตจว.) ", "plan_type": "VM1", "gross_prem": "16755.00", "sum_insure": "600000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "ISU*0184", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM1-3100383269-26N10", "INSURED": "ปวันชญา ชุ่มดวงใจ", "VEH_NBR": "งต7135สข", "gross_prem_num": 16755.0, "sum_insure_num": 600000.0, "tdate_day": "2026-05-06", "tdate_month": "2026-05"}, {"rn": "3485963", "policy": "VM1-3100383577-26N10", "type": "POL", "tdate": "2026-05-07 00:00:00.000", "post_date": "2026-05-07 00:00:00.000", "agree_date": "2026-05-06 00:00:00.000", "edate": "2026-05-06 00:00:00.000", "xdate": "2027-05-06 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "TPBV1_Under7-110", "plan_desc": "รถเก๋ง และ รถ Pickup 4 ประตู 1-7 ปี LG", "plan_type": "VM1", "gross_prem": "13498.00", "sum_insure": "310000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "HON*0026", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM1-3100383577-26N10", "INSURED": "เกษรา ภู่ธวัชชัย", "VEH_NBR": "2ขง7736กท", "gross_prem_num": 13498.0, "sum_insure_num": 310000.0, "tdate_day": "2026-05-07", "tdate_month": "2026-05"}, {"rn": "188605588", "policy": "VM5-3100447238-26N10-0001", "type": "END", "tdate": "2026-12-03 00:00:00.000", "post_date": "2026-12-03 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-31 00:00:00.000", "xdate": "2027-12-31 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "SS-V2Plus-S10-2000CC", "plan_desc": "2 Plus  รถเก๋ง  ไม่เกิน 2000 CC ทุน 100,000 เบี้ย 6900", "plan_type": "VM5", "gross_prem": "-6423.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0100", "veh_group": "3", "end_type": "5", "rtn_prem": "0.00", "pol_nbr": "VM5-3100447238-26N10", "user_idpost": "MKTKNY", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:08.103", "ppol_nbr": "VM5-3100447238-26N10", "INSURED": "ชลทิชา  เพ็ญสวัสดิ์", "VEH_NBR": "ฌพ2635กท", "gross_prem_num": -6423.0, "sum_insure_num": 100000.0, "tdate_day": "2026-12-03", "tdate_month": "2026-12"}, {"rn": "188561220", "policy": "CTP-3206051703-26N10", "type": "POL", "tdate": "2026-12-03 00:00:00.000", "post_date": "2026-12-03 00:00:00.000", "agree_date": "2026-12-03 00:00:00.000", "edate": "2026-12-31 00:00:00.000", "xdate": "2027-12-31 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0100", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MKTKNY", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:35.867", "ppol_nbr": "CTP-3206051703-26N10", "INSURED": "ชลทิชา  เพ็ญสวัสดิ์", "VEH_NBR": "ฌพ2635กท", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-12-03", "tdate_month": "2026-12"}, {"rn": "3373640", "policy": "CTP-3205291851-26N10", "type": "POL", "tdate": "2026-05-11 00:00:00.000", "post_date": "2026-05-11 00:00:00.000", "agree_date": "2026-05-11 00:00:00.000", "edate": "2026-05-15 00:00:00.000", "xdate": "2027-05-15 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0037", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205291851-26N10", "INSURED": "นูรีฮัน ยูโซะ", "VEH_NBR": "กท4282ยล", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-11", "tdate_month": "2026-05"}, {"rn": "188478780", "policy": "6700009483-26N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2026-12-08 00:00:00.000", "xdate": "2027-12-08 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.597", "ppol_nbr": "6700009483-26N10", "INSURED": "ซัยนับ คาน", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "4589551", "policy": "VM5-3400176386-26N10", "type": "POL", "tdate": "2026-10-06 00:00:00.000", "post_date": "2026-10-06 00:00:00.000", "agree_date": "2026-10-06 00:00:00.000", "edate": "2026-10-06 00:00:00.000", "xdate": "2027-10-06 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P3S161015Y_BKK_PG20_Y69", "plan_desc": "3Plus SMART MOTO จยย ส่วนบุคคล กทม 4-15 ปี ไม่เกิน 125cc เบี้ย 2400", "plan_type": "VM5", "gross_prem": "2234.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "610", "veh_code": "", "veh_model": "HON*0179", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-11-12 04:28:48.160", "ppol_nbr": "VM5-3400176386-26N10", "INSURED": "สูไฮมิง แม็ง", "VEH_NBR": "5ขฌ3994กท", "gross_prem_num": 2234.0, "sum_insure_num": 0.0, "tdate_day": "2026-10-06", "tdate_month": "2026-10"}, {"rn": "188606448", "policy": "VM5-3100448892-27N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2027-01-15 00:00:00.000", "xdate": "2028-01-15 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "PG25_P2S10110Y69", "plan_desc": "2Plus  รถเก๋ง ไม่เกิน 2000 CC ทุน 100,000 เบี้ย 5500", "plan_type": "VM5", "gross_prem": "5120.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPNAP", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:08.860", "ppol_nbr": "VM5-3100448892-27N10", "INSURED": "นพพร ศรีสุข", "VEH_NBR": "1ขว3500กท", "gross_prem_num": 5120.0, "sum_insure_num": 100000.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "3485872", "policy": "VM1-3100383170-26N10", "type": "POL", "tdate": "2026-05-05 00:00:00.000", "post_date": "2026-05-05 00:00:00.000", "agree_date": "2026-05-05 00:00:00.000", "edate": "2026-05-05 00:00:00.000", "xdate": "2027-05-05 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MATCH-VIP110", "plan_desc": "โครงการแมทเบี้ย รถเก๋ง 110 VIP ", "plan_type": "VM1", "gross_prem": "11636.00", "sum_insure": "290000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "VM1-3100383170-26N10", "INSURED": "SABINE ELFRIEDE  KUBLER", "VEH_NBR": "ขล8619สข", "gross_prem_num": 11636.0, "sum_insure_num": 290000.0, "tdate_day": "2026-05-05", "tdate_month": "2026-05"}, {"rn": "4137474", "policy": "CTP-3205764728-26N10", "type": "POL", "tdate": "2026-08-26 00:00:00.000", "post_date": "2026-08-26 00:00:00.000", "agree_date": "2026-08-26 00:00:00.000", "edate": "2026-08-26 00:00:00.000", "xdate": "2027-08-26 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.40A", "plan_desc": "4,000 Kg", "plan_type": "AC2", "gross_prem": "900.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "1.40", "veh_model": "FOR*0106", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-09-12 04:30:49.533", "ppol_nbr": "CTP-3205764728-26N10", "INSURED": "จำรูญ ยัฆพันธ์", "VEH_NBR": "บน4973ปน", "gross_prem_num": 900.0, "sum_insure_num": 0.0, "tdate_day": "2026-08-26", "tdate_month": "2026-08"}, {"rn": "188478329", "policy": "53300000027-26N10", "type": "POL", "tdate": "2026-12-02 00:00:00.000", "post_date": "2026-12-02 00:00:00.000", "agree_date": "2026-12-02 00:00:00.000", "edate": "2026-12-02 00:00:00.000", "xdate": "2027-12-02 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE04_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "2000.35", "sum_insure": "45400.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "1200.21", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.350", "ppol_nbr": "53300000027-26N10", "INSURED": "ธนากร เพ็ชรักษ์", "VEH_NBR": "", "gross_prem_num": 2000.35, "sum_insure_num": 45400.0, "tdate_day": "2026-12-02", "tdate_month": "2026-12"}, {"rn": "188478337", "policy": "53300000035-26N10", "type": "POL", "tdate": "2026-12-05 00:00:00.000", "post_date": "2026-12-05 00:00:00.000", "agree_date": "2026-12-05 00:00:00.000", "edate": "2026-12-05 00:00:00.000", "xdate": "2027-12-05 00:00:00.000", "policy_type": "533", "class": "CLASS4-53", "class_group": "49", "issue_off": "BR10", "plan_code": "SKE02_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "1163.22", "sum_insure": "17900.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "697.93", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.353", "ppol_nbr": "53300000035-26N10", "INSURED": "ซอฟฟาร์ และแว", "VEH_NBR": "", "gross_prem_num": 1163.22, "sum_insure_num": 17900.0, "tdate_day": "2026-12-05", "tdate_month": "2026-12"}, {"rn": "188478761", "policy": "6700009464-26N10", "type": "POL", "tdate": "2026-12-02 00:00:00.000", "post_date": "2026-12-02 00:00:00.000", "agree_date": "2026-12-02 00:00:00.000", "edate": "2026-12-02 00:00:00.000", "xdate": "2027-12-02 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.590", "ppol_nbr": "6700009464-26N10", "INSURED": "ธนากร เพ็ชรักษ์", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-02", "tdate_month": "2026-12"}, {"rn": "188478776", "policy": "6700009479-26N10", "type": "POL", "tdate": "2026-12-07 00:00:00.000", "post_date": "2026-12-07 00:00:00.000", "agree_date": "2026-12-07 00:00:00.000", "edate": "2026-12-07 00:00:00.000", "xdate": "2027-12-07 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.597", "ppol_nbr": "6700009479-26N10", "INSURED": "มัรตีย์ อาแย", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-07", "tdate_month": "2026-12"}, {"rn": "188478784", "policy": "6700009487-26N10", "type": "POL", "tdate": "2026-12-10 00:00:00.000", "post_date": "2026-12-10 00:00:00.000", "agree_date": "2026-12-10 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "67", "class": "CLASS4-67", "class_group": "49", "issue_off": "BR10", "plan_code": "CY_SK01_1", "plan_desc": "", "plan_type": "MISC", "gross_prem": "45.73", "sum_insure": "3000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "", "veh_code": "", "veh_model": "", "veh_group": "", "end_type": "0", "rtn_prem": "9.15", "pol_nbr": "", "user_idpost": "WEBCHO", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:31:48.600", "ppol_nbr": "6700009487-26N10", "INSURED": "ฮูดา บากา", "VEH_NBR": "", "gross_prem_num": 45.73, "sum_insure_num": 3000.0, "tdate_day": "2026-12-10", "tdate_month": "2026-12"}, {"rn": "188590979", "policy": "VM1-3100449092-26N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2026-12-11 00:00:00.000", "xdate": "2027-12-11 00:00:00.000", "policy_type": "01", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "MATCH110", "plan_desc": "โครงการแมทเบี้ย รถเก๋ง 110", "plan_type": "VM1", "gross_prem": "11974.00", "sum_insure": "470000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0053", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MTUARN", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:57.420", "ppol_nbr": "VM1-3100449092-26N10", "INSURED": "โกวิท ชัยวนนท์", "VEH_NBR": "กข3335ปน", "gross_prem_num": 11974.0, "sum_insure_num": 470000.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}, {"rn": "188603787", "policy": "VM5-3100443216-26R10", "type": "POL", "tdate": "2026-11-19 00:00:00.000", "post_date": "2026-11-19 00:00:00.000", "agree_date": "2026-11-19 00:00:00.000", "edate": "2026-11-19 00:00:00.000", "xdate": "2027-11-19 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-320Y69", "plan_desc": "2พลัสกระบะ เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 8,500.08 บาท", "plan_type": "VM5", "gross_prem": "7912.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "RENEW", "old_polno": "VM5-3100442209-26N10", "veh_type": "320", "veh_code": "", "veh_model": "TOY*0118", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPTHC", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:06.770", "ppol_nbr": "VM5-3100443216-26R10", "INSURED": "มะซากี วาอายีตา", "VEH_NBR": "บจ8971ยล", "gross_prem_num": 7912.0, "sum_insure_num": 100000.0, "tdate_day": "2026-11-19", "tdate_month": "2026-11"}, {"rn": "3957213", "policy": "VM5-3400168129-26N10", "type": "POL", "tdate": "2026-07-16 00:00:00.000", "post_date": "2026-07-16 00:00:00.000", "agree_date": "2026-07-16 00:00:00.000", "edate": "2026-07-16 00:00:00.000", "xdate": "2027-07-16 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S1610C2/1-Y66", "plan_desc": "P2S1610C2/1 เบี้ย 4500", "plan_type": "VM5", "gross_prem": "4189.00", "sum_insure": "10000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "610", "veh_code": "", "veh_model": "YAM*0089", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-08-12 05:10:03.010", "ppol_nbr": "VM5-3400168129-26N10", "INSURED": "อับดุลรอมัน มะมิง", "VEH_NBR": "1กย5647ปน", "gross_prem_num": 4189.0, "sum_insure_num": 10000.0, "tdate_day": "2026-07-16", "tdate_month": "2026-07"}, {"rn": "3221276", "policy": "CTP-3205225451-26N10", "type": "POL", "tdate": "2026-04-27 00:00:00.000", "post_date": "2026-04-27 00:00:00.000", "agree_date": "2026-04-27 00:00:00.000", "edate": "2026-05-05 00:00:00.000", "xdate": "2027-05-05 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-05-12 05:08:43.777", "ppol_nbr": "CTP-3205225451-26N10", "INSURED": "ซาอูนี สะอะ", "VEH_NBR": "งฉ9457สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-04-27", "tdate_month": "2026-04"}, {"rn": "3364304", "policy": "CTP-3205282738-26N10", "type": "POL", "tdate": "2026-05-08 00:00:00.000", "post_date": "2026-05-08 00:00:00.000", "agree_date": "2026-05-08 00:00:00.000", "edate": "2026-05-20 00:00:00.000", "xdate": "2027-05-20 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "600.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0037", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "HLPYAB", "user_counter": "", "remark": "", "date_import": "2026-06-12 05:08:31.080", "ppol_nbr": "CTP-3205282738-26N10", "INSURED": "อาทิยา แวยูโซะ", "VEH_NBR": "ขร7704สข", "gross_prem_num": 600.0, "sum_insure_num": 0.0, "tdate_day": "2026-05-08", "tdate_month": "2026-05"}, {"rn": "188561221", "policy": "CTP-3206051703-26N10-0001", "type": "END", "tdate": "2026-12-03 00:00:00.000", "post_date": "2026-12-03 00:00:00.000", "agree_date": "2026-12-31 00:00:00.000", "edate": "2026-12-31 00:00:00.000", "xdate": "2027-12-31 00:00:00.000", "policy_type": "04", "class": "CLASS1-40", "class_group": "12", "issue_off": "BR10", "plan_code": "1.10", "plan_desc": "เก๋งสองตอน", "plan_type": "AC2", "gross_prem": "0.00", "sum_insure": "0.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "1.10", "veh_model": "MAZ*0100", "veh_group": "3", "end_type": "1", "rtn_prem": "0.00", "pol_nbr": "CTP-3206051703-26N10", "user_idpost": "MKTKNY", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:32:35.870", "ppol_nbr": "CTP-3206051703-26N10", "INSURED": "บรรพต กสิพงค์ไพศาล // นางสาว ชลทิชา เพ็ญสวัสดิ์", "VEH_NBR": "ฌพ2635กท", "gross_prem_num": 0.0, "sum_insure_num": 0.0, "tdate_day": "2026-12-03", "tdate_month": "2026-12"}, {"rn": "4394036", "policy": "VM5-3100428241-26N10", "type": "POL", "tdate": "2026-09-26 00:00:00.000", "post_date": "2026-09-26 00:00:00.000", "agree_date": "2026-09-26 00:00:00.000", "edate": "2026-09-26 00:00:00.000", "xdate": "2027-09-26 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "P2S10SHIELD-320Y69", "plan_desc": "2พลัสกระบะ เพิ่มคุ้มครองภัยธรรมชาติ 50,000 เบี้ย 8,500.08 บาท", "plan_type": "VM5", "gross_prem": "7912.00", "sum_insure": "100000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "320", "veh_code": "", "veh_model": "MIT*0081", "veh_group": "3", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "ONL0717", "user_counter": "", "remark": "", "date_import": "2026-10-12 04:29:01.717", "ppol_nbr": "VM5-3100428241-26N10", "INSURED": "ไซนุง จะปะกิยา", "VEH_NBR": "บน1558ปน", "gross_prem_num": 7912.0, "sum_insure_num": 100000.0, "tdate_day": "2026-09-26", "tdate_month": "2026-09"}, {"rn": "188606590", "policy": "VM5-3100449267-26N10", "type": "POL", "tdate": "2026-12-08 00:00:00.000", "post_date": "2026-12-08 00:00:00.000", "agree_date": "2026-12-08 00:00:00.000", "edate": "2026-12-10 00:00:00.000", "xdate": "2027-12-10 00:00:00.000", "policy_type": "05", "class": "CLASS1-11", "class_group": "11", "issue_off": "BR10", "plan_code": "PG25_P2S20110Y69", "plan_desc": "2Plus รถเก๋งไม่เกิน 2000 CC ทุน 200,000 เบี้ย 6400", "plan_type": "VM5", "gross_prem": "5958.00", "sum_insure": "200000.00", "agent_code": "A08020518", "agent_level": "", "marketing_group": "", "renew_new": "NEW", "old_polno": "", "veh_type": "110", "veh_code": "", "veh_model": "MAZ*0048", "veh_group": "5", "end_type": "0", "rtn_prem": "0.00", "pol_nbr": "", "user_idpost": "MTUARN", "user_counter": "", "remark": "", "date_import": "2026-12-11 04:33:08.970", "ppol_nbr": "VM5-3100449267-26N10", "INSURED": "นันทิกา มีศรี", "VEH_NBR": "กฉ2332ปน", "gross_prem_num": 5958.0, "sum_insure_num": 200000.0, "tdate_day": "2026-12-08", "tdate_month": "2026-12"}]</script>
+
+  <script>
+    // ============================================================================
+    // 1. โครงสร้างคอลัมน์ทั้งหมด 36 คอลัมน์ (A - AJ) อ้างอิงตาม CHO_all.csv
+    // 📌 ส่วนสำคัญ: หากต้องการเพิ่ม/ลดคอลัมน์ในอนาคต ให้แก้ไขตรงนี้และในส่วนของ Code.gs ให้ตรงกัน
+    // ============================================================================
+    const EXPECTED_COLUMNS = [
+      { col: 'A', key: 'rn', desc: 'ลำดับรายการ (Running Number)' },
+      { col: 'B', key: 'policy', desc: 'เลขที่กรมธรรม์ (ใช้นับยอดรวมจำนวน Policy)' },
+      { col: 'C', key: 'type', desc: 'ประเภทรายการ (POL = กรมธรรม์, END = สลักหลัง)' },
+      { col: 'D', key: 'tdate', desc: 'วันที่ทำรายการ (ใช้กรองรายเดือน / รายวัน)' },
+      { col: 'E', key: 'post_date', desc: 'วันที่บันทึกบัญชี (Post Date)' },
+      { col: 'F', key: 'agree_date', desc: 'วันที่ตกลงทำสัญญา (Agree Date)' },
+      { col: 'G', key: 'edate', desc: 'วันที่เริ่มคุ้มครอง (Effective Date)' },
+      { col: 'H', key: 'xdate', desc: 'วันที่สิ้นสุดความคุ้มครอง (Expiry Date)' },
+      { col: 'I', key: 'policy_type', desc: 'รหัสประเภทผลิตภัณฑ์ (แยกแต่ละผลิตภัณฑ์ คอลัมน์ I)' },
+      { col: 'J', key: 'class', desc: 'คลาสประกันภัย' },
+      { col: 'K', key: 'class_group', desc: 'กลุ่มคลาส' },
+      { col: 'L', key: 'issue_off', desc: 'สาขาที่ออกกรมธรรม์' },
+      { col: 'M', key: 'plan_code', desc: 'รหัสแผนประกันภัย' },
+      { col: 'N', key: 'plan_desc', desc: 'รายละเอียดแผนประกันภัย' },
+      { col: 'O', key: 'plan_type', desc: 'ประเภทผลิตภัณฑ์หลัก (ใช้กรองรายผลิตภัณฑ์ คอลัมน์ O)' },
+      { col: 'P', key: 'gross_prem', desc: 'ยอดเงินเบี้ยประกันภัยรวม (Gross Premium)' },
+      { col: 'Q', key: 'sum_insure', desc: 'ทุนประกันภัย (Sum Insured)' },
+      { col: 'R', key: 'agent_code', desc: 'รหัสตัวแทน' },
+      { col: 'S', key: 'agent_level', desc: 'ระดับตัวแทน' },
+      { col: 'T', key: 'marketing_group', desc: 'กลุ่มการตลาด' },
+      { col: 'U', key: 'renew_new', desc: 'สถานะงานใหม่ / ต่ออายุ (NEW / RENEW)' },
+      { col: 'V', key: 'old_polno', desc: 'เลขกรมธรรม์เดิม' },
+      { col: 'W', key: 'veh_type', desc: 'รหัสประเภทรถ' },
+      { col: 'X', key: 'veh_code', desc: 'รหัสย่อยรถ' },
+      { col: 'Y', key: 'veh_model', desc: 'ยี่ห้อ/รุ่นรถ' },
+      { col: 'Z', key: 'veh_group', desc: 'กลุ่มรถ' },
+      { col: 'AA', key: 'end_type', desc: 'ประเภทสลักหลัง' },
+      { col: 'AB', key: 'rtn_prem', desc: 'เบี้ยคืน/ส่วนลด' },
+      { col: 'AC', key: 'pol_nbr', desc: 'เลขกรมธรรม์อ้างอิง' },
+      { col: 'AD', key: 'user_idpost', desc: 'รหัสผู้บันทึก' },
+      { col: 'AE', key: 'user_counter', desc: 'เคาน์เตอร์ผู้บันทึก' },
+      { col: 'AF', key: 'remark', desc: 'หมายเหตุ' },
+      { col: 'AG', key: 'date_import', desc: 'วันที่นำเข้าข้อมูล' },
+      { col: 'AH', key: 'ppol_nbr', desc: 'เลขกรมธรรม์หลัก' },
+      { col: 'AI', key: 'INSURED', desc: 'ชื่อผู้เอาประกันภัย' },
+      { col: 'AJ', key: 'VEH_NBR', desc: 'เลขทะเบียนรถ' }
+    ];
+
+    const POLICY_TYPE_LABELS = {
+      '01': '01 (ป.1)',
+      '03': '03 (ป.3)',
+      '04': '04 (พ.ร.บ.)',
+      '05': '05 (2+/3+)',
+      '67': '67 (PA/รายย่อย)',
+      '533': '533 (เบ็ดเตล็ด)'
+    };
+
+    const THAI_MONTHS = {
+      '01': 'ม.ค.', '02': 'ก.พ.', '03': 'มี.ค.', '04': 'เม.ย.',
+      '05': 'พ.ค.', '06': 'มิ.ย.', '07': 'ก.ค.', '08': 'ส.ค.',
+      '09': 'ก.ย.', '10': 'ต.ค.', '11': 'พ.ย.', '12': 'ธ.ค.'
+    };
+
+    // Global State
+    let RAW_DATA = [];
+    let EMBEDDED_BACKUP = [];
+    let trendChartInstance = null;
+    let productChartInstance = null;
+    let currentTheme = 'yellow-red';
+
+    // 📌 ส่วนสำคัญ: กำหนด URL ของ Google Apps Script Web App ที่ได้จากการ Deploy เพื่อซิงค์และดึงข้อมูลแบบ Real-time
+    const HARDCODED_GAS_URL = 'https://script.google.com/macros/s/AKfycbx8J0rBHFCxRnec2rYpfgdalSDupyYz-dHBzNnunkqDuPY0P9I9qghgGZcRJowRj_Sf/exec';
+
+    // Load initial data
+    function initData() {
+      try {
+        const rawJson = document.getElementById('app-data').textContent;
+        const parsed = JSON.parse(rawJson);
+        if (Array.isArray(parsed)) {
+          EMBEDDED_BACKUP = parsed.map(normalizeRecord);
+          RAW_DATA = [...EMBEDDED_BACKUP];
+        }
+      } catch (e) {
+        console.error('Failed to parse embedded data:', e);
+        RAW_DATA = [];
+      }
+
+      populateFilterDropdowns();
+      renderAll();
+      renderSchemaTable();
+      populateCodeGsViewer();
+
+      // 📌 รันฟังก์ชันดึงข้อมูลล่าสุดจากชีตสด (Google Sheet) อัตโนมัติเมื่อเข้าหน้าแรก
+      fetchFromGAS();
+    }
+
+    // ฟังก์ชันช่วยสกัดและตรวจสอบวันที่รองรับทั้งรูปแบบ YYYY-MM-DD และ DD/MM/YYYY
+    function parseDateParts(dateStr) {
+      if (!dateStr) return { day: '', month: '' };
+      const clean = dateStr.trim();
+      
+      // รูปแบบ YYYY-MM-DD
+      let match = clean.match(/^(\d{4})[-/](\d{2})[-/](\d{2})/);
+      if (match) {
+        const y = match[1];
+        const m = match[2];
+        const d = match[3];
+        return { day: `${y}-${m}-${d}`, month: `${y}-${m}` };
+      }
+      
+      // รูปแบบ DD/MM/YYYY
+      match = clean.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (match) {
+        const d = match[1].padStart(2, '0');
+        const m = match[2].padStart(2, '0');
+        const y = match[3];
+        return { day: `${y}-${m}-${d}`, month: `${y}-${m}` };
+      }
+      
+      // พยายามใช้ Date ของเบราว์เซอร์
+      try {
+        const parsed = new Date(clean);
+        if (!isNaN(parsed.getTime())) {
+          const y = parsed.getFullYear();
+          const m = String(parsed.getMonth() + 1).padStart(2, '0');
+          const d = String(parsed.getDate()).padStart(2, '0');
+          return { day: `${y}-${m}-${d}`, month: `${y}-${m}` };
+        }
+      } catch(e) {}
+      
+      const sliced = clean.slice(0, 10);
+      return { day: sliced, month: clean.slice(0, 7) };
+    }
+
+    function normalizeRecord(row) {
+      const clean = {};
+      EXPECTED_COLUMNS.forEach(c => {
+        clean[c.key] = row[c.key] !== undefined && row[c.key] !== null ? String(row[c.key]).trim() : '';
+      });
+      
+      // ประมวลผลวันที่อย่างละเอียด
+      const dates = parseDateParts(clean.tdate);
+      clean.tdate_day = dates.day;
+      clean.tdate_month = dates.month;
+      
+      // ตรวจสอบและแปลงตัวเลขอย่างปลอดภัย
+      const rawGross = clean.gross_prem || '0';
+      const rawSum = clean.sum_insure || '0';
+      const rawRtn = clean.rtn_prem || '0';
+      
+      clean.gross_prem_num = parseFloat(rawGross.replace(/,/g, '')) || 0;
+      clean.sum_insure_num = parseFloat(rawSum.replace(/,/g, '')) || 0;
+      clean.rtn_prem_num = parseFloat(rawRtn.replace(/,/g, '')) || 0;
+      return clean;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || ym.length < 7) return ym || '-';
+      const [y, m] = ym.split('-');
+      return `${THAI_MONTHS[m] || m} ${y} (${ym})`;
+    }
+
+    function formatCurrency(val) {
+      return new Intl.NumberFormat('th-TH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(val || 0);
+    }
+
+    function formatInt(val) {
+      return new Intl.NumberFormat('th-TH').format(val || 0);
+    }
+
+    // ============================================================================
+    // 2. FILTER DROPDOWNS & INTERACTIVITY
+    // ============================================================================
+    function populateFilterDropdowns() {
+      const monthSelect = document.getElementById('monthFilterSelect');
+      const daySelect = document.getElementById('dayFilterSelect');
+      const planSelect = document.getElementById('planTypeFilterSelect');
+      const polTypeSelect = document.getElementById('policyTypeFilterSelect');
+
+      const prevMonth = monthSelect.value || 'ALL';
+      const prevDay = daySelect.value || 'ALL';
+      const prevPlan = planSelect.value || 'ALL';
+      const prevPolType = polTypeSelect.value || 'ALL';
+
+      const months = Array.from(new Set(RAW_DATA.map(r => r.tdate_month).filter(Boolean))).sort();
+      const plans = Array.from(new Set(RAW_DATA.map(r => r.plan_type).filter(Boolean))).sort();
+      const polTypes = Array.from(new Set(RAW_DATA.map(r => r.policy_type).filter(Boolean))).sort();
+
+      monthSelect.innerHTML = '<option value="ALL">ทุกเดือน (All Months)</option>' +
+        months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+
+      planSelect.innerHTML = '<option value="ALL">ทุกผลิตภัณฑ์ คอลัมน์ O (ทั้งหมด)</option>' +
+        plans.map(p => `<option value="${p}">${p}</option>`).join('');
+
+      polTypeSelect.innerHTML = '<option value="ALL">ทุกรหัสผลิตภัณฑ์ คอลัมน์ I (ทั้งหมด)</option>' +
+        polTypes.map(pt => `<option value="${pt}">${POLICY_TYPE_LABELS[pt] || pt}</option>`).join('');
+
+      if (months.includes(prevMonth)) monthSelect.value = prevMonth;
+      if (plans.includes(prevPlan)) planSelect.value = prevPlan;
+      if (polTypes.includes(prevPolType)) polTypeSelect.value = prevPolType;
+
+      populateDayDropdown(prevDay);
+    }
+
+    function populateDayDropdown(selectedDay = 'ALL') {
+      const monthVal = document.getElementById('monthFilterSelect').value;
+      const daySelect = document.getElementById('dayFilterSelect');
+
+      const days = Array.from(new Set(
+        RAW_DATA
+          .filter(r => monthVal === 'ALL' || r.tdate_month === monthVal)
+          .map(r => r.tdate_day)
+          .filter(Boolean)
+      )).sort();
+
+      daySelect.innerHTML = '<option value="ALL">ทุกวัน (All Days)</option>' +
+        days.map(d => `<option value="${d}">${d}</option>`).join('');
+
+      if (days.includes(selectedDay)) {
+        daySelect.value = selectedDay;
+      } else {
+        daySelect.value = 'ALL';
+      }
+    }
+
+    function onMonthFilterChange() {
+      populateDayDropdown('ALL');
+      onFilterChange();
+    }
+
+    function onFilterChange() {
+      renderAll();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('periodModeSelect').value = 'daily';
+      document.getElementById('monthFilterSelect').value = 'ALL';
+      populateDayDropdown('ALL');
+      document.getElementById('planTypeFilterSelect').value = 'ALL';
+      document.getElementById('policyTypeFilterSelect').value = 'ALL';
+      document.getElementById('tableSearchInput').value = '';
+      renderAll();
+    }
+
+    function getFilteredData() {
+      const monthVal = document.getElementById('monthFilterSelect').value;
+      const dayVal = document.getElementById('dayFilterSelect').value;
+      const planVal = document.getElementById('planTypeFilterSelect').value;
+      const polTypeVal = document.getElementById('policyTypeFilterSelect').value;
+      const searchQ = (document.getElementById('tableSearchInput').value || '').trim().toLowerCase();
+
+      return RAW_DATA.filter(r => {
+        if (monthVal !== 'ALL' && r.tdate_month !== monthVal) return false;
+        if (dayVal !== 'ALL' && r.tdate_day !== dayVal) return false;
+        if (planVal !== 'ALL' && r.plan_type !== planVal) return false;
+        if (polTypeVal !== 'ALL' && r.policy_type !== polTypeVal) return false;
+        if (searchQ) {
+          const hay = `${r.policy} ${r.INSURED} ${r.VEH_NBR} ${r.plan_code} ${r.plan_desc} ${r.plan_type} ${r.policy_type}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+    }
+
+    // ============================================================================
+    // 3. RENDER DASHBOARD: KPIs, LEFT SUMMARY TABLE, RIGHT CHARTS & DETAIL TABLE
+    // ============================================================================
+    function renderAll() {
+      const filtered = getFilteredData();
+      updateActiveFilterSummary(filtered.length);
+      renderKPIs(filtered);
+      renderLeftSummaryTable(filtered);
+      renderCharts(filtered);
+      renderRightDetailTable(filtered);
+    }
+
+    function updateActiveFilterSummary(count) {
+      const monthVal = document.getElementById('monthFilterSelect').value;
+      const dayVal = document.getElementById('dayFilterSelect').value;
+      const planVal = document.getElementById('planTypeFilterSelect').value;
+      const polTypeVal = document.getElementById('policyTypeFilterSelect').value;
+
+      const parts = [];
+      if (monthVal !== 'ALL') parts.push(`เดือน: ${monthVal}`);
+      if (dayVal !== 'ALL') parts.push(`วัน: ${dayVal}`);
+      if (planVal !== 'ALL') parts.push(`คอลัมน์ O: ${planVal}`);
+      if (polTypeVal !== 'ALL') parts.push(`คอลัมน์ I: ${polTypeVal}`);
+
+      const el = document.getElementById('activeFilterSummary');
+      if (parts.length === 0) {
+        el.textContent = `แสดงข้อมูลทั้งหมด (${count} รายการ)`;
+      } else {
+        el.textContent = `ตัวกรอง: ${parts.join(' | ')} (${count} รายการ)`;
+      }
+    }
+
+    function renderKPIs(rows) {
+      const totalPol = rows.length;
+      const polNormal = rows.filter(r => r.type === 'POL').length;
+      const polEnd = rows.filter(r => r.type === 'END').length;
+
+      const totalPrem = rows.reduce((acc, r) => acc + r.gross_prem_num, 0);
+      const avgPrem = totalPol > 0 ? totalPrem / totalPol : 0;
+
+      const totalSumInsure = rows.reduce((acc, r) => acc + r.sum_insure_num, 0);
+      const totalRtnPrem = rows.reduce((acc, r) => acc + r.rtn_prem_num, 0);
+
+      const uniquePlans = new Set(rows.map(r => r.plan_type).filter(Boolean)).size;
+      const uniquePolTypes = new Set(rows.map(r => r.policy_type).filter(Boolean)).size;
+
+      const days = rows.map(r => r.tdate_day).filter(Boolean).sort();
+      const dateRangeText = days.length > 0 ? `${days[0]} ถึง ${days[days.length - 1]}` : '-';
+
+      document.getElementById('kpiTotalPolicies').textContent = `${formatInt(totalPol)} รายการ`;
+      document.getElementById('kpiPoliciesSub').textContent = `กรมธรรม์ (POL): ${formatInt(polNormal)} | สลักหลัง (END): ${formatInt(polEnd)}`;
+
+      document.getElementById('kpiTotalGrossPrem').textContent = `฿${formatCurrency(totalPrem)}`;
+      document.getElementById('kpiGrossPremSub').textContent = `เฉลี่ยต่อกรมธรรม์: ฿${formatCurrency(avgPrem)}`;
+
+      document.getElementById('kpiTotalSumInsure').textContent = `฿${formatCurrency(totalSumInsure)}`;
+      document.getElementById('kpiSumInsureSub').textContent = `ยอดรวมเบี้ยคืน/ส่วนลด (AB): ฿${formatCurrency(totalRtnPrem)}`;
+
+      document.getElementById('kpiProductCount').textContent = `${uniquePlans} กลุ่มแผน / ${uniquePolTypes} รหัส`;
+      document.getElementById('kpiDateRangeSub').textContent = `ช่วงวันที่ (D): ${dateRangeText}`;
+    }
+
+    // ฝั่งซ้าย: ตารางแสดง วัน (หรือเดือน) | ยอดรวมจำนวน (policy คอลัมน์ B) | ยอดเงิน (gross prem คอลัมน์ P) | แยกแต่ละผลิตภัณฑ์ คอลัมน์ I
+    function renderLeftSummaryTable(rows) {
+      const periodMode = document.getElementById('periodModeSelect').value; // 'daily' or 'monthly'
+      const titleEl = document.getElementById('leftSummaryTableTitle');
+      const thead = document.getElementById('leftSummaryThead');
+      const tbody = document.getElementById('leftSummaryTbody');
+      const tfoot = document.getElementById('leftSummaryTfoot');
+
+      // Get all distinct policy_type (Column I) present in dataset (or filtered set)
+      const allPolicyTypes = Array.from(new Set(RAW_DATA.map(r => r.policy_type).filter(Boolean))).sort();
+
+      const periodColHeader = periodMode === 'daily' ? 'วัน (คอลัมน์ D)' : 'เดือน (คอลัมน์ D)';
+      titleEl.textContent = periodMode === 'daily'
+        ? '📅 ตารางสรุปรายวัน และแยกแต่ละผลิตภัณฑ์ (คอลัมน์ I)'
+        : '🗓️ ตารางสรุปรายเดือน และแยกแต่ละผลิตภัณฑ์ (คอลัมน์ I)';
+
+      // Build Header
+      let headHtml = `<tr>
+        <th>${periodColHeader}</th>
+        <th class="num">ยอดรวมจำนวน<br><small>(policy คอลัมน์ B)</small></th>
+        <th class="num">ยอดเงินรวม<br><small>(gross prem คอลัมน์ P)</small></th>`;
+
+      allPolicyTypes.forEach(pt => {
+        headHtml += `<th class="num">รหัส ${pt}<br><small>(คอลัมน์ I)</small></th>`;
+      });
+      headHtml += `</tr>`;
+      thead.innerHTML = headHtml;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${3 + allPolicyTypes.length}" style="text-align:center; padding: 24px; color: var(--muted);">ไม่พบข้อมูลตามเงื่อนไขตัวกรอง</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      // Group by periodKey (tdate_day or tdate_month)
+      const groups = {};
+      rows.forEach(r => {
+        const key = periodMode === 'daily' ? (r.tdate_day || 'ไม่ระบุ') : (r.tdate_month || 'ไม่ระบุ');
+        if (!groups[key]) {
+          groups[key] = {
+            key,
+            count: 0,
+            prem: 0,
+            byPolTypeCount: {},
+            byPolTypePrem: {}
+          };
+          allPolicyTypes.forEach(pt => {
+            groups[key].byPolTypeCount[pt] = 0;
+            groups[key].byPolTypePrem[pt] = 0;
+          });
+        }
+        groups[key].count += 1;
+        groups[key].prem += r.gross_prem_num;
+        if (r.policy_type) {
+          groups[key].byPolTypeCount[r.policy_type] = (groups[key].byPolTypeCount[r.policy_type] || 0) + 1;
+          groups[key].byPolTypePrem[r.policy_type] = (groups[key].byPolTypePrem[r.policy_type] || 0) + r.gross_prem_num;
+        }
+      });
+
+      const sortedKeys = Object.keys(groups).sort();
+      const selectedDay = document.getElementById('dayFilterSelect').value;
+      const selectedMonth = document.getElementById('monthFilterSelect').value;
+
+      let bodyHtml = '';
+      let grandCount = 0;
+      let grandPrem = 0;
+      const grandPolTypeCount = {};
+      const grandPolTypePrem = {};
+      allPolicyTypes.forEach(pt => {
+        grandPolTypeCount[pt] = 0;
+        grandPolTypePrem[pt] = 0;
+      });
+
+      sortedKeys.forEach(k => {
+        const g = groups[k];
+        grandCount += g.count;
+        grandPrem += g.prem;
+
+        const isSelected = (periodMode === 'daily' && selectedDay === k) || (periodMode === 'monthly' && selectedMonth === k);
+
+        bodyHtml += `<tr class="clickable-row ${isSelected ? 'selected-row' : ''}" onclick="onLeftRowClick('${periodMode}', '${k}')" title="คลิกเพื่อกรองเฉพาะ ${k}">
+          <td><strong>${k}</strong></td>
+          <td class="num"><strong>${formatInt(g.count)}</strong></td>
+          <td class="num" style="color: var(--brand); font-weight: 600;">${formatCurrency(g.prem)}</td>`;
+
+        allPolicyTypes.forEach(pt => {
+          const c = g.byPolTypeCount[pt] || 0;
+          const p = g.byPolTypePrem[pt] || 0;
+          grandPolTypeCount[pt] += c;
+          grandPolTypePrem[pt] += p;
+          if (c === 0) {
+            bodyHtml += `<td class="num" style="color: #cbd5e1;">-</td>`;
+          } else {
+            bodyHtml += `<td class="num">
+              <div><strong>${formatInt(c)}</strong> ฉบับ</div>
+              <div style="font-size: 11px; color: var(--muted);">${formatCurrency(p)}</div>
+            </td>`;
+          }
+        });
+
+        bodyHtml += `</tr>`;
+      });
+
+      tbody.innerHTML = bodyHtml;
+
+      // Footer Totals
+      let footHtml = `<tr>
+        <td>รวมทั้งหมด (${sortedKeys.length} ${periodMode === 'daily' ? 'วัน' : 'เดือน'})</td>
+        <td class="num">${formatInt(grandCount)}</td>
+        <td class="num">${formatCurrency(grandPrem)}</td>`;
+
+      allPolicyTypes.forEach(pt => {
+        footHtml += `<td class="num">
+          <div>${formatInt(grandPolTypeCount[pt])} ฉบับ</div>
+          <div style="font-size: 11px;">${formatCurrency(grandPolTypePrem[pt])}</div>
+        </td>`;
+      });
+      footHtml += `</tr>`;
+      tfoot.innerHTML = footHtml;
+    }
+
+    function onLeftRowClick(periodMode, key) {
+      if (periodMode === 'daily') {
+        const daySelect = document.getElementById('dayFilterSelect');
+        daySelect.value = (daySelect.value === key) ? 'ALL' : key;
+      } else {
+        const monthSelect = document.getElementById('monthFilterSelect');
+        monthSelect.value = (monthSelect.value === key) ? 'ALL' : key;
+        populateDayDropdown('ALL');
+      }
+      onFilterChange();
+    }
+
+    // ฝั่งขวา: กราฟสวยงาม (Chart.js)
+    function renderCharts(passedRows) {
+      const rows = passedRows || getFilteredData();
+      if (typeof Chart === 'undefined') return;
+
+      const isGreen = currentTheme === 'green';
+      const primaryColor = isGreen ? '#059669' : '#b91c1c';
+      const accentColor = isGreen ? '#10b981' : '#f59e0b';
+
+      // 1. Trend Chart (by Day or Month according to periodModeSelect)
+      const periodMode = document.getElementById('periodModeSelect').value;
+      document.getElementById('trendChartBadge').textContent = periodMode === 'daily'
+        ? 'รายวัน (คอลัมน์ D)'
+        : 'รายเดือน (คอลัมน์ D)';
+
+      const timeMap = {};
+      rows.forEach(r => {
+        const k = periodMode === 'daily' ? r.tdate_day : r.tdate_month;
+        if (!k) return;
+        if (!timeMap[k]) timeMap[k] = { prem: 0, count: 0 };
+        timeMap[k].prem += r.gross_prem_num;
+        timeMap[k].count += 1;
+      });
+
+      const timeLabels = Object.keys(timeMap).sort();
+      const premSeries = timeLabels.map(k => Number(timeMap[k].prem.toFixed(2)));
+      const countSeries = timeLabels.map(k => timeMap[k].count);
+
+      const trendCtx = document.getElementById('trendChartCanvas').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'bar',
+        data: {
+          labels: timeLabels,
+          datasets: [
+            {
+              type: 'bar',
+              label: 'ยอดเงินเบี้ยรวม (คอลัมน์ P - บาท)',
+              data: premSeries,
+              backgroundColor: primaryColor,
+              borderRadius: 5,
+              yAxisID: 'y'
+            },
+            {
+              type: 'line',
+              label: 'จำนวนกรมธรรม์ (คอลัมน์ B - ฉบับ)',
+              data: countSeries,
+              borderColor: accentColor,
+              backgroundColor: accentColor,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              tension: 0.25,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt', size: 12 } } }
+          },
+          scales: {
+            x: { ticks: { font: { family: 'Prompt', size: 11 } } },
+            y: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'ยอดเงิน (บาท)', font: { family: 'Prompt', size: 11 } },
+              ticks: { font: { family: 'Prompt', size: 11 } }
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'จำนวน (ฉบับ)', font: { family: 'Prompt', size: 11 } },
+              ticks: { stepSize: 1, font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
+      });
+
+      // 2. Product Breakdown Chart (Column O plan_type or Column I policy_type)
+      const groupField = document.getElementById('rightChartGroupSelect').value; // 'plan_type' or 'policy_type'
+      const prodMap = {};
+      rows.forEach(r => {
+        const key = r[groupField] || 'ไม่ระบุ';
+        if (!prodMap[key]) prodMap[key] = { prem: 0, count: 0 };
+        prodMap[key].prem += r.gross_prem_num;
+        prodMap[key].count += 1;
+      });
+
+      const prodKeys = Object.keys(prodMap).sort((a, b) => prodMap[b].prem - prodMap[a].prem);
+      const prodLabels = prodKeys.map(k => groupField === 'policy_type' ? (POLICY_TYPE_LABELS[k] || `รหัส ${k}`) : `${k} (${prodMap[k].count} ฉบับ)`);
+      const prodPrems = prodKeys.map(k => Number(prodMap[k].prem.toFixed(2)));
+
+      const palette = isGreen
+        ? ['#059669', '#10b981', '#34d399', '#047857', '#6ee7b7', '#065f46']
+        : ['#b91c1c', '#f59e0b', '#dc2626', '#d97706', '#991b1b', '#fbbf24'];
+
+      const prodCtx = document.getElementById('productChartCanvas').getContext('2d');
+      if (productChartInstance) productChartInstance.destroy();
+
+      productChartInstance = new Chart(prodCtx, {
+        type: 'bar',
+        data: {
+          labels: prodLabels,
+          datasets: [{
+            label: 'ยอดเงินเบี้ยรวม (บาท)',
+            data: prodPrems,
+            backgroundColor: prodLabels.map((_, i) => palette[i % palette.length]),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              ticks: { font: { family: 'Prompt', size: 11 } },
+              title: { display: true, text: 'ยอดเงินเบี้ยประกันรวม (บาท)', font: { family: 'Prompt', size: 11 } }
+            },
+            y: {
+              ticks: { font: { family: 'Prompt', size: 12 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ฝั่งขวา: ตารางแสดงข้อมูลรายละเอียด
+    function renderRightDetailTable(rows) {
+      document.getElementById('detailRowCount').textContent = formatInt(rows.length);
+      const tbody = document.getElementById('rightDetailTbody');
+      const tfoot = document.getElementById('rightDetailTfoot');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; padding: 28px; color: var(--muted);">ไม่พบรายการข้อมูลที่ตรงกับตัวกรอง</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      // Sort by tdate_day desc, then policy
+      const sorted = [...rows].sort((a, b) => (b.tdate_day || '').localeCompare(a.tdate_day || ''));
+
+      let html = '';
+      let sumPrem = 0;
+      let sumIns = 0;
+
+      sorted.forEach((r, idx) => {
+        sumPrem += r.gross_prem_num;
+        sumIns += r.sum_insure_num;
+        const typeTagClass = r.type === 'END' ? 'tag-end' : 'tag-pol';
+        const premColor = r.gross_prem_num < 0 ? 'color: var(--danger); font-weight: 700;' : 'font-weight: 600;';
+
+        html += `<tr>
+          <td>${idx + 1}</td>
+          <td>${r.tdate_day || '-'}</td>
+          <td><strong>${escapeHtml(r.policy)}</strong></td>
+          <td><span class="tag ${typeTagClass}">${escapeHtml(r.type)}</span></td>
+          <td><span class="tag tag-plan">${escapeHtml(r.policy_type)}</span></td>
+          <td><strong>${escapeHtml(r.plan_type)}</strong></td>
+          <td>${escapeHtml(r.plan_code)}</td>
+          <td>${escapeHtml(r.INSURED || '-')}</td>
+          <td>${escapeHtml(r.VEH_NBR || '-')}</td>
+          <td class="num" style="${premColor}">${formatCurrency(r.gross_prem_num)}</td>
+          <td class="num">${formatCurrency(r.sum_insure_num)}</td>
+        </tr>`;
+      });
+
+      tbody.innerHTML = html;
+      tfoot.innerHTML = `<tr>
+        <td colspan="9">รวมทั้งสิ้น (${formatInt(rows.length)} รายการ)</td>
+        <td class="num">${formatCurrency(sumPrem)}</td>
+        <td class="num">${formatCurrency(sumIns)}</td>
+      </tr>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ฟังก์ชันส่งออกข้อมูลตารางกรมธรรม์ (Export CSV Report) ตามฟิลเตอร์ปัจจุบัน
+    function exportToCSV() {
+      const filtered = getFilteredData();
+      if (filtered.length === 0) {
+        alert('ไม่พบข้อมูลสำหรับจัดทำรายงานส่งออก');
+        return;
+      }
+      
+      // UTF-8 BOM เพื่อให้เปิดภาษาไทยบน MS Excel ได้สมบูรณ์แบบโดยไม่เป็นภาษาต่างดาว
+      let csvContent = "\uFEFF";
+      
+      // ตั้งชื่อหัวข้อคอลัมน์รายงาน (36 คอลัมน์)
+      const headers = EXPECTED_COLUMNS.map(c => c.key);
+      const headerLabels = EXPECTED_COLUMNS.map(c => `${c.col}_${c.key}`);
+      csvContent += headerLabels.join(",") + "\r\n";
+
+      filtered.forEach(row => {
+        const line = headers.map(key => {
+          let val = row[key] !== undefined && row[key] !== null ? String(row[key]) : '';
+          // หลบฟันหนูคู่
+          val = val.replace(/"/g, '""');
+          if (val.search(/("|,|\n|\r)/g) >= 0) {
+            val = `"${val}"`;
+          }
+          return val;
+        });
+        csvContent += line.join(",") + "\r\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const filename = `รายงานผลการดำเนินงาน_ชูเกียรติ_ลิสซิ่ง_${new Date().toISOString().slice(0, 10)}.csv`;
+      
+      const link = document.createElement("a");
+      if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", filename);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    }
+
+    // ฟังก์ชันพิมพ์รายงานสรุป (Print Report)
+    function printReport() {
+      window.print();
+    }
+
+    // ============================================================================
+    // 4. GOOGLE APPS SCRIPT (GAS) FETCH, SYNC & VALIDATION
+    // ============================================================================
+    function setStatusBanner(type, htmlMessage) {
+      const banner = document.getElementById('statusBanner');
+      banner.className = `status-banner ${type}`;
+      document.getElementById('statusMessage').innerHTML = htmlMessage;
+    }
+
+    function validateDataset(records) {
+      if (!Array.isArray(records) || records.length === 0) {
+        return { valid: false, message: 'ไม่พบแถวข้อมูลในชุดข้อมูล (0 รายการ)' };
+      }
+      const sample = records[0];
+      const missingCols = EXPECTED_COLUMNS.filter(c => !(c.key in sample)).map(c => c.key);
+      if (missingCols.length > 0) {
+        return {
+          valid: false,
+          message: `โครงสร้างข้อมูลไม่ครบถ้วน ขาดคอลัมน์: ${missingCols.slice(0, 6).join(', ')}`
+        };
+      }
+      return { valid: true, count: records.length };
+    }
+
+    async function fetchFromGAS() {
+      const gasUrl = HARDCODED_GAS_URL;
+
+      const btn = document.getElementById('btnFetchGas');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังดึงข้อมูลจาก GAS...';
+      }
+      setStatusBanner('info', '🔄 <strong>กำลังเชื่อมต่อ Google Sheet เพื่อดึงข้อมูลล่าสุด...</strong> กรุณารอสักครู่');
+
+      try {
+        const fetchUrl = gasUrl + (gasUrl.includes('?') ? '&' : '?') + 'action=getData&t=' + Date.now();
+        const response = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
+        if (!response.ok) {
+          throw new Error(`HTTP Error ${response.status}`);
+        }
+        const result = await response.json();
+        if (result.status !== 'success' || !Array.isArray(result.data)) {
+          throw new Error(result.message || 'รูปแบบข้อมูลที่ได้รับจาก GAS ไม่ถูกต้อง');
+        }
+
+        const check = validateDataset(result.data);
+        if (!check.valid) {
+          throw new Error(check.message);
+        }
+
+        RAW_DATA = result.data.map(normalizeRecord);
+        populateFilterDropdowns();
+        renderAll();
+
+        document.getElementById('dataSourceBadge').textContent = `แหล่งข้อมูล: Google Sheet ผ่าน GAS (${RAW_DATA.length} รายการ)`;
+        updateValidationSummaryUI(RAW_DATA);
+        setStatusBanner('success', `✅ <strong>ดึงข้อมูลจาก Google Sheet (GAS) และ Refresh Dashboard สำเร็จ!</strong> โหลดข้อมูลทั้งหมด ${formatInt(RAW_DATA.length)} รายการ ครบ 36 คอลัมน์เรียบร้อยแล้ว`);
+      } catch (err) {
+        console.warn('Fetch from GAS failed, using local embedded backup:', err);
+        setStatusBanner('info', `ℹ️ <strong>กำลังแสดงข้อมูลจากชุดข้อมูลในระบบ (CHO_all.csv):</strong> จำนวน ${RAW_DATA.length} รายการ (เนื่องจากการเชื่อมต่อชีตสดถูกระงับหรือ Web App ยังไม่ได้ Deploy)`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🔄 ดึงข้อมูลจาก Google Sheet (Refresh)';
+        }
+      }
+    }
+
+    async function syncCurrentDataToGAS() {
+      const gasUrl = HARDCODED_GAS_URL;
+
+      const btn = document.getElementById('btnSyncToGas');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ กำลังบันทึกเข้า Google Sheet...';
+      }
+      setStatusBanner('info', '☁️ <strong>กำลังรัน setupSheet() และอัปโหลดข้อมูลทั้งหมดเข้า Google Sheets...</strong>');
+
+      try {
+        const payloadRecords = RAW_DATA.map(r => {
+          const obj = {};
+          EXPECTED_COLUMNS.forEach(c => { obj[c.key] = r[c.key] || ''; });
+          return obj;
+        });
+
+        const response = await fetch(gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'importData',
+            records: payloadRecords
+          }),
+          redirect: 'follow'
+        });
+
+        const result = await response.json();
+        if (result.status !== 'success') {
+          throw new Error(result.message || 'ไม่สามารถบันทึกข้อมูลลง Google Sheet ได้');
+        }
+
+        setStatusBanner('success', `✅ <strong>นำเข้าข้อมูลสู่ Google Sheet สำเร็จ!</strong> สร้างหัวตารางอัตโนมัติผ่าน <code>setupSheet()</code> และบันทึกข้อมูลจำนวน ${formatInt(result.rowsWritten || RAW_DATA.length)} รายการ พร้อม Refresh Dashboard เรียบร้อยแล้ว`);
+        document.getElementById('dataSourceBadge').textContent = `แหล่งข้อมูล: ซิงค์กับ Google Sheet แล้ว (${RAW_DATA.length} รายการ)`;
+        renderAll();
+      } catch (err) {
+        setStatusBanner('error', `❌ <strong>การส่งข้อมูลไป Google Sheet ล้มเหลว:</strong> ${escapeHtml(err.message)}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '☁️ ส่งข้อมูลขึ้น Google Sheet (setupSheet + บันทึก)';
+        }
+      }
+    }
+
+    // CSV Parser & Validator (Requirement 4)
+    function parseCSVText(text) {
+      const cleanText = text.replace(/^\uFEFF/, '').trim();
+      const rows = [];
+      let curRow = [];
+      let curVal = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const nextCh = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && nextCh === '"') {
+            curVal += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            curVal += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            curRow.push(curVal);
+            curVal = '';
+          } else if (ch === '\n' || (ch === '\r' && nextCh === '\n')) {
+            curRow.push(curVal);
+            rows.push(curRow);
+            curRow = [];
+            curVal = '';
+            if (ch === '\r') i++;
+          } else if (ch === '\r') {
+            curRow.push(curVal);
+            rows.push(curRow);
+            curRow = [];
+            curVal = '';
+          } else {
+            curVal += ch;
+          }
+        }
+      }
+      if (curVal !== '' || curRow.length > 0) {
+        curRow.push(curVal);
+        rows.push(curRow);
+      }
+      return rows;
+    }
+
+    function handleCsvUpload() {
+      const fileInput = document.getElementById('csvFileInput');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        setStatusBanner('error', '❌ <strong>แจ้งเตือน:</strong> กรุณาเลือกไฟล์ CSV ก่อนกดตรวจสอบและนำเข้าข้อมูล');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const matrix = parseCSVText(e.target.result);
+          if (matrix.length < 2) {
+            throw new Error('ไฟล์ CSV ไม่มีข้อมูลหรือมีเฉพาะหัวตาราง');
+          }
+
+          const headers = matrix[0].map(h => h.trim());
+          const records = [];
+          for (let i = 1; i < matrix.length; i++) {
+            const line = matrix[i];
+            if (line.length === 1 && line[0].trim() === '') continue;
+            const obj = {};
+            headers.forEach((h, idx) => {
+              obj[h] = line[idx] !== undefined ? line[idx].trim() : '';
+            });
+            records.push(obj);
+          }
+
+          const validation = validateDataset(records);
+          if (!validation.valid) {
+            throw new Error(validation.message);
+          }
+
+          RAW_DATA = records.map(normalizeRecord);
+          populateFilterDropdowns();
+          renderAll();
+          updateValidationSummaryUI(RAW_DATA);
+          document.getElementById('dataSourceBadge').textContent = `แหล่งข้อมูล: ไฟล์นำเข้า ${file.name} (${RAW_DATA.length} รายการ)`;
+
+          setStatusBanner('success', `✅ <strong>นำเข้าและตรวจสอบข้อมูลสำเร็จ!</strong> ไฟล์ <code>${escapeHtml(file.name)}</code> ผ่านการตรวจสอบโครงสร้าง 36 คอลัมน์ จำนวน ${formatInt(RAW_DATA.length)} รายการ และ Refresh Dashboard เรียบร้อยแล้ว`);
+          switchTab('dashboard');
+        } catch (err) {
+          setStatusBanner('error', `❌ <strong>การนำเข้าข้อมูลผิดพลาด:</strong> ${escapeHtml(err.message)}`);
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function restoreEmbeddedDataset() {
+      RAW_DATA = [...EMBEDDED_BACKUP];
+      resetAllFilters();
+      updateValidationSummaryUI(RAW_DATA);
+      document.getElementById('dataSourceBadge').textContent = `แหล่งข้อมูล: CHO_all.csv (${RAW_DATA.length} รายการ)`;
+      setStatusBanner('success', `✅ <strong>คืนค่าข้อมูลเริ่มต้นสำเร็จ:</strong> โหลดข้อมูลจาก <code>CHO_all.csv</code> จำนวน ${formatInt(RAW_DATA.length)} รายการ และ Refresh Dashboard เรียบร้อยแล้ว`);
+    }
+
+    function updateValidationSummaryUI(rows) {
+      const validDates = rows.filter(r => /^\d{4}-\d{2}-\d{2}$/.test(r.tdate_day)).length;
+      const validPrems = rows.filter(r => !isNaN(r.gross_prem_num)).length;
+      document.getElementById('valRowCount').textContent = `${formatInt(rows.length)} รายการ`;
+      document.getElementById('valDateStatus').textContent = `ถูกต้อง ${validDates}/${rows.length} รายการ`;
+      document.getElementById('valPremStatus').textContent = `ถูกต้อง ${validPrems}/${rows.length} รายการ`;
+    }
+
+    function renderSchemaTable() {
+      const tbody = document.getElementById('schemaTableBody');
+      const sample = RAW_DATA[0] || {};
+      tbody.innerHTML = EXPECTED_COLUMNS.map((c, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><span class="badge-col">คอลัมน์ ${c.col}</span></td>
+          <td><code>${c.key}</code></td>
+          <td>${c.desc}</td>
+          <td>${escapeHtml(sample[c.key] || '-')}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ============================================================================
+    // 5. NAVIGATION & THEME SWITCHER
+    // ============================================================================
+    function switchTab(tab) {
+      document.getElementById('viewDashboard').classList.toggle('hidden', tab !== 'dashboard');
+      document.getElementById('viewImport').classList.toggle('hidden', tab !== 'import');
+      document.getElementById('viewCode').classList.toggle('hidden', tab !== 'code');
+
+      document.getElementById('tabBtnDashboard').classList.toggle('active', tab === 'dashboard');
+      document.getElementById('tabBtnImport').classList.toggle('active', tab === 'import');
+      document.getElementById('tabBtnCode').classList.toggle('active', tab === 'code');
+
+      if (tab === 'dashboard') {
+        renderCharts();
+      }
+    }
+
+    function toggleTheme() {
+      if (currentTheme === 'yellow-red') {
+        currentTheme = 'green';
+        document.documentElement.setAttribute('data-theme', 'green');
+        document.getElementById('themeLabel').textContent = 'เขียวสดใส (Modern Green)';
+      } else {
+        currentTheme = 'yellow-red';
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('themeLabel').textContent = 'เหลือง-แดง (ค่าเริ่มต้น)';
+      }
+      renderCharts();
+    }
+
+    // ============================================================================
+    // 6. COMPLETE CODE.GS GENERATOR (Requirement 1, 3, 4, 5)
+    // ============================================================================
+    const CODE_GS_CONTENT = `/**
+ * ============================================================================
+ * ระบบรายงานผลการดำเนินงานกับ ชูเกียรติ ลิสซิ่ง - Google Apps Script (Code.gs)
+ * เชื่อมต่อฐานข้อมูล Google Sheets:
+ * https://docs.google.com/spreadsheets/d/1-55gRLr3YllBIhkA__GZ_YOaiS8hDswtQZTIeuGwU88/edit
+ * ============================================================================
+ */
+
+const SPREADSHEET_ID = '1-55gRLr3YllBIhkA__GZ_YOaiS8hDswtQZTIeuGwU88';
+const SHEET_NAME = 'CHO_Data';
+
+// โครงสร้างคอลัมน์ครบทุกตัวแปร (36 คอลัมน์: A ถึง AJ) ตามไฟล์ CHO_all.csv
+const HEADERS = [
+  'rn',              // คอลัมน์ A (1)
+  'policy',          // คอลัมน์ B (2) - เลขที่กรมธรรม์ (ยอดรวมจำนวน)
+  'type',            // คอลัมน์ C (3) - ประเภท POL / END
+  'tdate',           // คอลัมน์ D (4) - วันที่ทำรายการ (Filter รายเดือน / รายวัน)
+  'post_date',       // คอลัมน์ E (5)
+  'agree_date',      // คอลัมน์ F (6)
+  'edate',           // คอลัมน์ G (7)
+  'xdate',           // คอลัมน์ H (8)
+  'policy_type',     // คอลัมน์ I (9) - รหัสผลิตภัณฑ์ (แยกแต่ละผลิตภัณฑ์ คอลัมน์ I)
+  'class',           // คอลัมน์ J (10)
+  'class_group',     // คอลัมน์ K (11)
+  'issue_off',       // คอลัมน์ L (12)
+  'plan_code',       // คอลัมน์ M (13)
+  'plan_desc',       // คอลัมน์ N (14)
+  'plan_type',       // คอลัมน์ O (15) - ประเภทผลิตภัณฑ์ (Filter รายผลิตภัณฑ์ คอลัมน์ O)
+  'gross_prem',      // คอลัมน์ P (16) - ยอดเงินเบี้ยประกันรวม
+  'sum_insure',      // คอลัมน์ Q (17) - ทุนประกันภัย
+  'agent_code',      // คอลัมน์ R (18)
+  'agent_level',     // คอลัมน์ S (19)
+  'marketing_group', // คอลัมน์ T (20)
+  'renew_new',       // คอลัมน์ U (21)
+  'old_polno',       // คอลัมน์ V (22)
+  'veh_type',        // คอลัมน์ W (23)
+  'veh_code',        // คอลัมน์ X (24)
+  'veh_model',       // คอลัมน์ Y (25)
+  'veh_group',       // คอลัมน์ Z (26)
+  'end_type',        // คอลัมน์ AA (27)
+  'rtn_prem',        // คอลัมน์ AB (28)
+  'pol_nbr',         // คอลัมน์ AC (29)
+  'user_idpost',     // คอลัมน์ AD (30)
+  'user_counter',    // คอลัมน์ AE (31)
+  'remark',          // คอลัมน์ AF (32)
+  'date_import',     // คอลัมน์ AG (33)
+  'ppol_nbr',        // คอลัมน์ AH (34)
+  'INSURED',         // คอลัมน์ AI (35) - ชื่อผู้เอาประกันภัย
+  'VEH_NBR'          // คอลัมน์ AJ (36) - ทะเบียนรถ
+];
+
+/**
+ * ฟังก์ชัน setupSheet()
+ * สร้างแผ่นงานและสร้างหัวตารางครบทุกตัวแปร (36 คอลัมน์ A-AJ) อัตโนมัติโดยไม่ต้องสร้างหัวตารางเอง
+ */
+function setupSheet() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  let sheet = ss.getSheetByName(SHEET_NAME);
+
+  // หากยังไม่มีแผ่นงาน CHO_Data ให้ตรวจสอบแผ่นงานแรก หรือสร้างใหม่
+  if (!sheet) {
+    const firstSheet = ss.getSheets()[0];
+    if (firstSheet && firstSheet.getLastRow() === 0) {
+      firstSheet.setName(SHEET_NAME);
+      sheet = firstSheet;
+    } else if (firstSheet && firstSheet.getRange(1, 1).getValue() === 'rn') {
+      sheet = firstSheet;
+    } else {
+      sheet = ss.insertSheet(SHEET_NAME);
+    }
+  }
+
+  // ตรวจสอบว่ามีคอลัมน์ครบ 36 คอลัมน์หรือไม่
+  if (sheet.getMaxColumns() < HEADERS.length) {
+    sheet.insertColumnsAfter(sheet.getMaxColumns(), HEADERS.length - sheet.getMaxColumns());
+  }
+
+  // สร้างหรืออัปเดตหัวตารางแถวที่ 1 อัตโนมัติ
+  const headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
+  const currentHeaders = headerRange.getValues()[0];
+  let needHeaderWrite = false;
+
+  for (let i = 0; i < HEADERS.length; i++) {
+    if (String(currentHeaders[i]).trim() !== HEADERS[i]) {
+      needHeaderWrite = true;
+      break;
+    }
+  }
+
+  if (needHeaderWrite || sheet.getLastRow() === 0) {
+    headerRange.setValues([HEADERS]);
+    headerRange
+      .setBackground('#b91c1c')
+      .setFontColor('#ffffff')
+      .setFontWeight('bold')
+      .setHorizontalAlignment('center');
+    sheet.setFrozenRows(1);
+  }
+
+  return sheet;
+}
+
+/**
+ * ดึงข้อมูลจาก Google Sheet ส่งกลับไปยัง HTML Dashboard (GET)
+ */
+function doGet(e) {
+  try {
+    const sheet = setupSheet();
+    const lastRow = sheet.getLastRow();
+
+    if (lastRow <= 1) {
+      return createJsonResponse({
+        status: 'success',
+        message: 'สร้างหัวตารางครบ 36 คอลัมน์แล้ว แต่ยังไม่มีแถวข้อมูลในตาราง',
+        headers: HEADERS,
+        data: []
+      });
+    }
+
+    const range = sheet.getRange(2, 1, lastRow - 1, HEADERS.length);
+    const values = range.getDisplayValues();
+    const tz = SpreadsheetApp.getActive() ? SpreadsheetApp.getActive().getSpreadsheetTimeZone() : 'Asia/Bangkok';
+
+    const data = values
+      .filter(row => row.some(cell => String(cell).trim() !== ''))
+      .map(row => {
+        const obj = {};
+        for (let i = 0; i < HEADERS.length; i++) {
+          const key = HEADERS[i];
+          let val = row[i];
+          if (val instanceof Date) {
+            val = Utilities.formatDate(val, tz, 'yyyy-MM-dd HH:mm:ss');
+          }
+          obj[key] = val !== undefined && val !== null ? String(val).trim() : '';
+        }
+        return obj;
+      });
+
+    return createJsonResponse({
+      status: 'success',
+      count: data.length,
+      headers: HEADERS,
+      data: data
+    });
+  } catch (err) {
+    return createJsonResponse({
+      status: 'error',
+      message: err.toString()
+    });
+  }
+}
+
+/**
+ * รับข้อมูลจากหน้าเว็บ Dashboard เพื่อตรวจสอบและบันทึกลง Google Sheet (POST)
+ */
+function doPost(e) {
+  try {
+    const sheet = setupSheet();
+    const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const payload = JSON.parse(rawBody);
+    const action = payload.action || 'importData';
+
+    if (action === 'setupSheet') {
+      return createJsonResponse({
+        status: 'success',
+        message: 'สร้างหัวตารางครบ 36 คอลัมน์อัตโนมัติสำเร็จ',
+        headers: HEADERS
+      });
+    }
+
+    if (action === 'importData') {
+      const records = payload.records;
+      if (!Array.isArray(records) || records.length === 0) {
+        return createJsonResponse({
+          status: 'error',
+          message: 'ไม่พบข้อมูลสำหรับนำเข้า (records ว่างเปล่า)'
+        });
+      }
+
+      // แปลง Object เป็น Array 2 มิติ ตามลำดับ HEADERS (A ถึง AJ)
+      const rowsToWrite = records.map(rec => {
+        return HEADERS.map(h => (rec[h] !== undefined && rec[h] !== null ? rec[h] : ''));
+      });
+
+      // ล้างข้อมูลเดิม (คงแถวที่ 1 หัวตารางไว้) แล้วบันทึกข้อมูลชุดใหม่
+      const lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        sheet.getRange(2, 1, lastRow - 1, HEADERS.length).clearContent();
+      }
+
+      sheet.getRange(2, 1, rowsToWrite.length, HEADERS.length).setValues(rowsToWrite);
+
+      // จัดรูปแบบคอลัมน์ตัวเลข P (gross_prem = 16) และ Q (sum_insure = 17)
+      sheet.getRange(2, 16, rowsToWrite.length, 2).setNumberFormat('#,##0.00');
+
+      return createJsonResponse({
+        status: 'success',
+        message: 'นำเข้าข้อมูลและอัปเดตฐานข้อมูล Google Sheet สำเร็จ',
+        rowsWritten: rowsToWrite.length
+      });
+    }
+
+    return createJsonResponse({
+      status: 'error',
+      message: 'ไม่รู้จักคำสั่ง action: ' + action
+    });
+  } catch (err) {
+    return createJsonResponse({
+      status: 'error',
+      message: err.toString()
+    });
+  }
+}
+
+/**
+ * Helper สำหรับส่งค่ากลับเป็น JSON รองรับการเรียกใช้งานข้ามโดเมน (CORS / GitHub Pages / Local Desktop)
+ */
+function createJsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function populateCodeGsViewer() {
+      document.getElementById('codeGsBlock').textContent = CODE_GS_CONTENT;
+    }
+
+    function copyCodeGs() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CODE_GS_CONTENT).then(() => {
+          setStatusBanner('success', '📋 <strong>คัดลอกโค้ด Code.gs สำเร็จ!</strong> คุณสามารถนำไปวางใน Google Apps Script และกด Deploy เป็น Web App ได้ทันที');
+        }).catch(() => {
+          fallbackCopyCodeGs();
+        });
+      } else {
+        fallbackCopyCodeGs();
+      }
+    }
+
+    function fallbackCopyCodeGs() {
+      const ta = document.createElement('textarea');
+      ta.value = CODE_GS_CONTENT;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        setStatusBanner('success', '📋 <strong>คัดลอกโค้ด Code.gs สำเร็จ!</strong> คุณสามารถนำไปวางใน Google Apps Script และกด Deploy เป็น Web App ได้ทันที');
+      } catch (e) {
+        setStatusBanner('info', 'ℹ️ กรุณาคลุมดำในกล่องโค้ดด้านล่างแล้วกด Ctrl+C เพื่อคัดลอก');
+      }
+      document.body.removeChild(ta);
+    }
+
+    window.addEventListener('DOMContentLoaded', initData);
+  </script>
+</body>
+</html>
