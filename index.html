@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ระบบรายงานผลการดำเนินงานกับ ชูเกียรติ ลิสซิ่ง</title>
+  <title>ระบบรายงานผลการดำเนินงาน ชูเกียรติ ลิสซิ่ง</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       /* Theme: Vivid Red & Yellow (สดใสและอ่านง่ายระดับมืออาชีพ) */
@@ -374,24 +375,12 @@
       color: var(--muted);
     }
 
-    /* Main Split Layout: Left & Right (ตามข้อ 2 ฝั่งซ้าย / ฝั่งขวา) */
+    .dashboard-filter-panel {
+      max-width: 520px;
+    }
+
     .dashboard-split {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: var(--space-6);
-      align-items: start;
-    }
-
-    @media (min-width: 1024px) {
-      .dashboard-split {
-        grid-template-columns: 440px 1fr;
-      }
-    }
-
-    @media (min-width: 1280px) {
-      .dashboard-split {
-        grid-template-columns: 480px 1fr;
-      }
+      display: block;
     }
 
     .panel-card {
@@ -462,6 +451,74 @@
     .select-control:focus {
       outline: 2px solid var(--accent);
       border-color: var(--brand);
+    }
+
+    .multi-select-dropdown {
+      position: relative;
+    }
+
+    .multi-select-dropdown > summary {
+      display: block;
+      list-style: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .multi-select-dropdown > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .multi-select-dropdown > summary::after {
+      content: '▾';
+      float: right;
+      margin-left: 8px;
+    }
+
+    .multi-select-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 50;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+
+    .multi-select-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .multi-select-option:hover {
+      background: var(--accent-soft);
+    }
+
+    .multi-select-option input {
+      accent-color: var(--brand);
+    }
+
+    .multi-select-empty {
+      display: block;
+      padding: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filter-help {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
     }
 
     .filter-grid-2 {
@@ -662,8 +719,7 @@
         max-width: 100% !important;
       }
       .dashboard-split {
-        grid-template-columns: 1fr !important;
-        gap: var(--space-4) !important;
+        display: block !important;
       }
       .panel-card {
         border: 1px solid var(--border-strong) !important;
@@ -700,7 +756,7 @@
       <div class="brand-title-wrap">
         <div class="brand-badge">ชก</div>
         <div class="brand-title">
-          <h1>ระบบรายงานผลการดำเนินงานกับ ชูเกียรติ ลิสซิ่ง</h1>
+          <h1>ระบบรายงานผลการดำเนินงาน ชูเกียรติ ลิสซิ่ง</h1>
           <div class="brand-subtitle">
             <span>เชื่อมต่อฐานข้อมูล Google Sheets ผ่าน Google Apps Script (GAS)</span>
             <span>•</span>
@@ -736,6 +792,86 @@
 
     <!-- ==================== VIEW 1: DASHBOARD ==================== -->
     <div id="viewDashboard">
+
+      <div class="panel-card dashboard-filter-panel">
+        <div class="panel-header">
+          <h2 class="panel-title">🔍 ตัวกรองข้อมูล</h2>
+          <span class="badge-col">คอลัมน์ D, O, I, C, R, W</span>
+        </div>
+
+        <div class="filter-grid-2">
+          <div class="filter-group">
+            <label class="filter-label" for="periodModeSelect">มุมมองเวลา (คอลัมน์ D):</label>
+            <select id="periodModeSelect" class="select-control" onchange="onFilterChange()">
+              <option value="daily" selected>รายวัน (Daily)</option>
+              <option value="monthly">รายเดือน (Monthly)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label" for="monthFilterSelect">กรองรายเดือน (คอลัมน์ D):</label>
+            <select id="monthFilterSelect" class="select-control" onchange="onMonthFilterChange()">
+              <option value="ALL">ทุกเดือน (All Months)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <label class="filter-label" for="dayFilterSelect">กรองรายวัน (คอลัมน์ D - tdate):</label>
+          <select id="dayFilterSelect" class="select-control" onchange="onFilterChange()">
+            <option value="ALL">ทุกวัน (All Days)</option>
+          </select>
+        </div>
+
+        <div class="filter-grid-2">
+          <div class="filter-group">
+            <label class="filter-label" for="planTypeFilterSelect">กรองรายผลิตภัณฑ์ (คอลัมน์ O - plan_type):</label>
+            <select id="planTypeFilterSelect" class="select-control" onchange="onFilterChange()">
+              <option value="ALL">ทุกผลิตภัณฑ์ (All Plan Types)</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-label" id="policyTypeFilterLabel">รหัสผลิตภัณฑ์ (คอลัมน์ I - policy_type):</div>
+            <details class="multi-select-dropdown">
+              <summary class="select-control" id="policyTypeFilterSelection" aria-labelledby="policyTypeFilterLabel">ทุกรหัสผลิตภัณฑ์</summary>
+              <div class="multi-select-menu" id="policyTypeFilterOptions" role="group" aria-labelledby="policyTypeFilterLabel"></div>
+            </details>
+            <small class="filter-help" id="policyTypeFilterHelp">ติ๊กเลือกได้หลายรหัส หากไม่เลือกจะแสดงทุกรหัส</small>
+          </div>
+        </div>
+
+        <div class="filter-grid-2">
+          <div class="filter-group">
+            <label class="filter-label" for="statusFilterSelect">สถานะ (คอลัมน์ C):</label>
+            <select id="statusFilterSelect" class="select-control" onchange="onFilterChange()">
+              <option value="ALL">ทุกสถานะ</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label class="filter-label" for="agentCodeFilterSelect">รหัสตัวแทน (คอลัมน์ R):</label>
+            <select id="agentCodeFilterSelect" class="select-control" onchange="onFilterChange()">
+              <option value="ALL">ทุกรหัสตัวแทน</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-label" id="vehicleTypeFilterLabel">รหัสประเภทรถ (คอลัมน์ W):</div>
+          <details class="multi-select-dropdown">
+            <summary class="select-control" id="vehicleTypeFilterSelection" aria-labelledby="vehicleTypeFilterLabel">ทุกประเภทรถ</summary>
+            <div class="multi-select-menu" id="vehicleTypeFilterOptions" role="group" aria-labelledby="vehicleTypeFilterLabel"></div>
+          </details>
+          <small class="filter-help" id="vehicleTypeFilterHelp">ติ๊กเลือกได้หลายรหัส หากไม่เลือกจะแสดงทุกรหัส</small>
+        </div>
+
+        <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 4px;">
+          <span style="font-size: 12px; color: var(--muted);" id="activeFilterSummary">แสดงข้อมูลทั้งหมด</span>
+          <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="resetAllFilters()">
+            รีเซ็ตตัวกรอง
+          </button>
+        </div>
+      </div>
 
       <!-- KPI Summary Cards -->
       <section class="kpi-grid" aria-label="ตัวชี้วัดสำคัญ">
@@ -776,90 +912,28 @@
         </div>
       </section>
 
-      <!-- Main Split Content: Left & Right (ตามข้อ 2) -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title" id="leftSummaryTableTitle">📅 ตารางสรุปรายวัน และแยกผลิตภัณฑ์</h2>
+            <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">
+              แสดงวัน • จำนวน • ยอดเงิน • แยกตามผลิตภัณฑ์ (คลิกแถวเพื่อกรองได้)
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper" id="leftSummaryTableWrapper">
+          <table id="leftSummaryTable">
+            <thead id="leftSummaryThead"></thead>
+            <tbody id="leftSummaryTbody"></tbody>
+            <tfoot id="leftSummaryTfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Dashboard charts and policy detail table -->
       <div class="dashboard-split">
-
-        <!-- ฝั่งซ้าย (LEFT SIDE): ตัวกรองข้อมูล + ตารางสรุปรายวัน/รายเดือน แยกตามผลิตภัณฑ์คอลัมน์ I -->
-        <aside>
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2 class="panel-title">🔍 ตัวกรองข้อมูล (ฝั่งซ้าย)</h2>
-              <span class="badge-col">คอลัมน์ D, O, I</span>
-            </div>
-
-            <!-- Filter 1: รูปแบบการดู & เลือกเดือน/วัน (คอลัมน์ D: tdate) -->
-            <div class="filter-grid-2">
-              <div class="filter-group">
-                <label class="filter-label" for="periodModeSelect">มุมมองเวลา (คอลัมน์ D):</label>
-                <select id="periodModeSelect" class="select-control" onchange="onFilterChange()">
-                  <option value="daily" selected>รายวัน (Daily)</option>
-                  <option value="monthly">รายเดือน (Monthly)</option>
-                </select>
-              </div>
-
-              <div class="filter-group">
-                <label class="filter-label" for="monthFilterSelect">กรองรายเดือน (คอลัมน์ D):</label>
-                <select id="monthFilterSelect" class="select-control" onchange="onMonthFilterChange()">
-                  <option value="ALL">ทุกเดือน (All Months)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="filter-group">
-              <label class="filter-label" for="dayFilterSelect">กรองรายวัน (คอลัมน์ D - tdate):</label>
-              <select id="dayFilterSelect" class="select-control" onchange="onFilterChange()">
-                <option value="ALL">ทุกวัน (All Days)</option>
-              </select>
-            </div>
-
-            <!-- Filter 2: รายผลิตภัณฑ์ คอลัมน์ O (plan_type) -->
-            <div class="filter-grid-2">
-              <div class="filter-group">
-                <label class="filter-label" for="planTypeFilterSelect">กรองรายผลิตภัณฑ์ (คอลัมน์ O - plan_type):</label>
-                <select id="planTypeFilterSelect" class="select-control" onchange="onFilterChange()">
-                  <option value="ALL">ทุกผลิตภัณฑ์ (All Plan Types)</option>
-                </select>
-              </div>
-
-              <!-- เพิ่มตัวกรองรหัสผลิตภัณฑ์ คอลัมน์ I (policy_type) เพื่อความสะดวก -->
-              <div class="filter-group">
-                <label class="filter-label" for="policyTypeFilterSelect">รหัสผลิตภัณฑ์ (คอลัมน์ I - policy_type):</label>
-                <select id="policyTypeFilterSelect" class="select-control" onchange="onFilterChange()">
-                  <option value="ALL">ทุกรหัส (All Policy Types)</option>
-                </select>
-              </div>
-            </div>
-
-            <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 4px;">
-              <span style="font-size: 12px; color: var(--muted);" id="activeFilterSummary">แสดงข้อมูลทั้งหมด</span>
-              <button type="button" class="btn btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="resetAllFilters()">
-                รีเซ็ตตัวกรอง
-              </button>
-            </div>
-          </div>
-
-          <!-- ตารางฝั่งซ้าย: ตารางแสดง วัน | ยอดรวมจำนวน (policy คอลัมน์ B) | ยอดเงิน (gross prem คอลัมน์ P) | แยกแต่ละผลิตภัณฑ์ คอลัมน์ I -->
-          <div class="panel-card">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title" id="leftSummaryTableTitle">📅 ตารางสรุปรายวัน และแยกผลิตภัณฑ์ (คอลัมน์ I)</h2>
-                <div style="font-size: 11.5px; color: var(--muted); margin-top: 2px;">
-                  แสดง วัน (D) • จำนวน (B) • ยอดเงิน (P) • แยกแต่ละผลิตภัณฑ์ คอลัมน์ I (คลิกแถวเพื่อกรองได้)
-                </div>
-              </div>
-            </div>
-
-            <div class="table-wrapper" id="leftSummaryTableWrapper">
-              <table id="leftSummaryTable">
-                <thead id="leftSummaryThead"></thead>
-                <tbody id="leftSummaryTbody"></tbody>
-                <tfoot id="leftSummaryTfoot"></tfoot>
-              </table>
-            </div>
-          </div>
-        </aside>
-
-        <!-- ฝั่งขวา (RIGHT SIDE): แสดงกราฟให้สวยงาม และตารางแสดงข้อมูล -->
+        <!-- Dashboard charts and policy detail table -->
         <section>
           <!-- Charts Section -->
           <div class="charts-grid">
@@ -901,6 +975,9 @@
 
               <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                 <input type="search" id="tableSearchInput" class="input-control" style="min-width: 200px; padding: 6px 10px;" placeholder="🔎 ค้นหา เลขกรมธรรม์ / ชื่อลูกค้า / ทะเบียนรถ..." oninput="onFilterChange()" />
+                <button type="button" class="btn btn-secondary" id="exportDashboardExcelButton" onclick="exportDashboardToExcel()" title="ส่งออกทุกตารางและแผนภูมิเป็นไฟล์ Excel แยกชีต">
+                  📊 ส่งออกแดชบอร์ด Excel
+                </button>
                 <button type="button" class="btn btn-secondary" onclick="exportToCSV()" title="ส่งออกรายงานข้อมูลกรมธรรม์ในรูปแบบ CSV (Excel)">
                   📥 ส่งออกรายงาน (CSV)
                 </button>
@@ -915,16 +992,16 @@
                 <thead>
                   <tr>
                     <th>#</th>
-                    <th>วันที่ทำรายการ (D: tdate)</th>
-                    <th>เลขกรมธรรม์ (B: policy)</th>
-                    <th>ประเภท (C)</th>
-                    <th>ผลิตภัณฑ์ (I: policy_type)</th>
-                    <th>กลุ่มแผน (O: plan_type)</th>
-                    <th>รหัสแผน (M: plan_code)</th>
-                    <th>ชื่อผู้เอาประกันภัย (AI: INSURED)</th>
-                    <th>ทะเบียนรถ (AJ: VEH_NBR)</th>
-                    <th class="num">ยอดเงินเบี้ยรวม (P: gross_prem)</th>
-                    <th class="num">ทุนประกัน (Q: sum_insure)</th>
+                    <th>วันที่ทำรายการ</th>
+                    <th>เลขกรมธรรม์</th>
+                    <th>สถานะ</th>
+                    <th>ผลิตภัณฑ์</th>
+                    <th>กลุ่มแผน</th>
+                    <th>รหัสแผน</th>
+                    <th>ชื่อผู้เอาประกันภัย</th>
+                    <th>ทะเบียนรถ</th>
+                    <th class="num">ยอดเงินเบี้ยรวม</th>
+                    <th class="num">ทุนประกัน</th>
                   </tr>
                 </thead>
                 <tbody id="rightDetailTbody"></tbody>
@@ -1100,12 +1177,24 @@
     ];
 
     const POLICY_TYPE_LABELS = {
-      '01': '01 (ป.1)',
-      '03': '03 (ป.3)',
-      '04': '04 (พ.ร.บ.)',
-      '05': '05 (2+/3+)',
-      '67': '67 (PA/รายย่อย)',
-      '533': '533 (เบ็ดเตล็ด)'
+      '1': 'ประเภท 1',
+      '01': 'ประเภท 1',
+      '3': 'ประเภท 3',
+      '03': 'ประเภท 3',
+      '4': 'พรบ.',
+      '04': 'พรบ.',
+      '5': 'ประเภท 2+,3+',
+      '05': 'ประเภท 2+,3+',
+      '67': 'ประกัน Cyber',
+      '533': 'ประกันมือถือ'
+    };
+
+    const PLAN_TYPE_LABELS = {
+      VM1: 'ประเภท 1',
+      VM5: 'ประเภท 2+,3+',
+      MISC: 'ประกันมือถือ+Cyber',
+      AC2: 'พรบ.',
+      VM3: 'ประเภท 3'
     };
 
     const THAI_MONTHS = {
@@ -1231,31 +1320,111 @@
       const monthSelect = document.getElementById('monthFilterSelect');
       const daySelect = document.getElementById('dayFilterSelect');
       const planSelect = document.getElementById('planTypeFilterSelect');
-      const polTypeSelect = document.getElementById('policyTypeFilterSelect');
+      const statusSelect = document.getElementById('statusFilterSelect');
+      const agentCodeSelect = document.getElementById('agentCodeFilterSelect');
 
       const prevMonth = monthSelect.value || 'ALL';
       const prevDay = daySelect.value || 'ALL';
       const prevPlan = planSelect.value || 'ALL';
-      const prevPolType = polTypeSelect.value || 'ALL';
+      const prevPolTypes = getMultiSelectValues('policyTypeFilterOptions');
+      const prevStatus = statusSelect.value || 'ALL';
+      const prevAgentCode = agentCodeSelect.value || 'ALL';
+      const prevVehicleTypes = getMultiSelectValues('vehicleTypeFilterOptions');
 
       const months = Array.from(new Set(RAW_DATA.map(r => r.tdate_month).filter(Boolean))).sort();
       const plans = Array.from(new Set(RAW_DATA.map(r => r.plan_type).filter(Boolean))).sort();
       const polTypes = Array.from(new Set(RAW_DATA.map(r => r.policy_type).filter(Boolean))).sort();
+      const statuses = Array.from(new Set(RAW_DATA.map(r => r.type).filter(Boolean))).sort();
+      const agentCodes = Array.from(new Set(RAW_DATA.map(r => r.agent_code).filter(Boolean))).sort();
+      const vehicleTypes = Array.from(new Set(RAW_DATA.map(r => r.veh_type).filter(Boolean))).sort();
 
       monthSelect.innerHTML = '<option value="ALL">ทุกเดือน (All Months)</option>' +
-        months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join('');
+        months.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(formatMonthLabel(m))}</option>`).join('');
 
       planSelect.innerHTML = '<option value="ALL">ทุกผลิตภัณฑ์ คอลัมน์ O (ทั้งหมด)</option>' +
-        plans.map(p => `<option value="${p}">${p}</option>`).join('');
+        plans.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
 
-      polTypeSelect.innerHTML = '<option value="ALL">ทุกรหัสผลิตภัณฑ์ คอลัมน์ I (ทั้งหมด)</option>' +
-        polTypes.map(pt => `<option value="${pt}">${POLICY_TYPE_LABELS[pt] || pt}</option>`).join('');
+      statusSelect.innerHTML = '<option value="ALL">ทุกสถานะ</option>' +
+        statuses.map(status => `<option value="${escapeHtml(status)}">${escapeHtml(status)}</option>`).join('');
+      agentCodeSelect.innerHTML = '<option value="ALL">ทุกรหัสตัวแทน</option>' +
+        agentCodes.map(code => `<option value="${escapeHtml(code)}">${escapeHtml(code)}</option>`).join('');
+
+      renderMultiSelectOptions(
+        'policyTypeFilterOptions',
+        polTypes.map(type => ({ value: type, label: policyTypeLabel(type) })),
+        prevPolTypes,
+        'ทุกรหัสผลิตภัณฑ์'
+      );
+      renderMultiSelectOptions(
+        'vehicleTypeFilterOptions',
+        vehicleTypes.map(type => ({ value: type, label: type })),
+        prevVehicleTypes,
+        'ทุกประเภทรถ'
+      );
 
       if (months.includes(prevMonth)) monthSelect.value = prevMonth;
       if (plans.includes(prevPlan)) planSelect.value = prevPlan;
-      if (polTypes.includes(prevPolType)) polTypeSelect.value = prevPolType;
-
+      if (statuses.includes(prevStatus)) statusSelect.value = prevStatus;
+      if (agentCodes.includes(prevAgentCode)) agentCodeSelect.value = prevAgentCode;
       populateDayDropdown(prevDay);
+    }
+
+    function renderMultiSelectOptions(optionsId, choices, selectedValues, emptyLabel) {
+      const container = document.getElementById(optionsId);
+      container.dataset.selectionId = optionsId.replace('Options', 'Selection');
+      container.dataset.emptyLabel = emptyLabel;
+      container.innerHTML = choices.length
+        ? choices.map(choice => `
+            <label class="multi-select-option">
+              <input type="checkbox" value="${escapeHtml(choice.value)}" ${selectedValues.includes(choice.value) ? 'checked' : ''} onchange="onMultiSelectChange('${optionsId}')">
+              <span>${escapeHtml(choice.label)}</span>
+            </label>
+          `).join('')
+        : '<span class="multi-select-empty">ไม่มีรายการให้เลือก</span>';
+      updateMultiSelectLabel(optionsId);
+    }
+
+    function getMultiSelectInputs(optionsId) {
+      return Array.from(document.querySelectorAll(`#${optionsId} input[type="checkbox"]`));
+    }
+
+    function getMultiSelectValues(optionsId) {
+      return getMultiSelectInputs(optionsId)
+        .filter(input => input.checked)
+        .map(input => input.value);
+    }
+
+    function getMultiSelectLabels(optionsId) {
+      return getMultiSelectInputs(optionsId)
+        .filter(input => input.checked)
+        .map(input => input.nextElementSibling.textContent);
+    }
+
+    function updateMultiSelectLabel(optionsId) {
+      const container = document.getElementById(optionsId);
+      const label = document.getElementById(container.dataset.selectionId);
+      const selectedLabels = getMultiSelectLabels(optionsId);
+      label.textContent = selectedLabels.length === 0
+        ? container.dataset.emptyLabel
+        : selectedLabels.length <= 2
+          ? selectedLabels.join(', ')
+          : `เลือกแล้ว ${selectedLabels.length} รายการ`;
+    }
+
+    function onMultiSelectChange(optionsId) {
+      updateMultiSelectLabel(optionsId);
+      onFilterChange();
+    }
+
+    function setMultiSelectValues(optionsId, selectedValues) {
+      getMultiSelectInputs(optionsId).forEach(input => {
+        input.checked = selectedValues.includes(input.value);
+      });
+      updateMultiSelectLabel(optionsId);
+    }
+
+    function policyTypeLabel(policyType) {
+      return POLICY_TYPE_LABELS[policyType] || `รหัส ${policyType}`;
     }
 
     function populateDayDropdown(selectedDay = 'ALL') {
@@ -1293,7 +1462,10 @@
       document.getElementById('monthFilterSelect').value = 'ALL';
       populateDayDropdown('ALL');
       document.getElementById('planTypeFilterSelect').value = 'ALL';
-      document.getElementById('policyTypeFilterSelect').value = 'ALL';
+      setMultiSelectValues('policyTypeFilterOptions', []);
+      document.getElementById('statusFilterSelect').value = 'ALL';
+      document.getElementById('agentCodeFilterSelect').value = 'ALL';
+      setMultiSelectValues('vehicleTypeFilterOptions', []);
       document.getElementById('tableSearchInput').value = '';
       renderAll();
     }
@@ -1302,16 +1474,22 @@
       const monthVal = document.getElementById('monthFilterSelect').value;
       const dayVal = document.getElementById('dayFilterSelect').value;
       const planVal = document.getElementById('planTypeFilterSelect').value;
-      const polTypeVal = document.getElementById('policyTypeFilterSelect').value;
+      const polTypeVals = getMultiSelectValues('policyTypeFilterOptions');
+      const statusVal = document.getElementById('statusFilterSelect').value;
+      const agentCodeVal = document.getElementById('agentCodeFilterSelect').value;
+      const vehicleTypeVals = getMultiSelectValues('vehicleTypeFilterOptions');
       const searchQ = (document.getElementById('tableSearchInput').value || '').trim().toLowerCase();
 
       return RAW_DATA.filter(r => {
         if (monthVal !== 'ALL' && r.tdate_month !== monthVal) return false;
         if (dayVal !== 'ALL' && r.tdate_day !== dayVal) return false;
         if (planVal !== 'ALL' && r.plan_type !== planVal) return false;
-        if (polTypeVal !== 'ALL' && r.policy_type !== polTypeVal) return false;
+        if (polTypeVals.length > 0 && !polTypeVals.includes(r.policy_type)) return false;
+        if (statusVal !== 'ALL' && r.type !== statusVal) return false;
+        if (agentCodeVal !== 'ALL' && r.agent_code !== agentCodeVal) return false;
+        if (vehicleTypeVals.length > 0 && !vehicleTypeVals.includes(r.veh_type)) return false;
         if (searchQ) {
-          const hay = `${r.policy} ${r.INSURED} ${r.VEH_NBR} ${r.plan_code} ${r.plan_desc} ${r.plan_type} ${r.policy_type}`.toLowerCase();
+          const hay = `${r.policy} ${r.INSURED} ${r.VEH_NBR} ${r.plan_code} ${r.plan_desc} ${r.plan_type} ${r.policy_type} ${r.type} ${r.agent_code} ${r.veh_type}`.toLowerCase();
           if (!hay.includes(searchQ)) return false;
         }
         return true;
@@ -1334,13 +1512,19 @@
       const monthVal = document.getElementById('monthFilterSelect').value;
       const dayVal = document.getElementById('dayFilterSelect').value;
       const planVal = document.getElementById('planTypeFilterSelect').value;
-      const polTypeVal = document.getElementById('policyTypeFilterSelect').value;
+      const polTypeLabels = getMultiSelectLabels('policyTypeFilterOptions');
+      const statusVal = document.getElementById('statusFilterSelect').value;
+      const agentCodeVal = document.getElementById('agentCodeFilterSelect').value;
+      const vehicleTypeVals = getMultiSelectValues('vehicleTypeFilterOptions');
 
       const parts = [];
       if (monthVal !== 'ALL') parts.push(`เดือน: ${monthVal}`);
       if (dayVal !== 'ALL') parts.push(`วัน: ${dayVal}`);
       if (planVal !== 'ALL') parts.push(`คอลัมน์ O: ${planVal}`);
-      if (polTypeVal !== 'ALL') parts.push(`คอลัมน์ I: ${polTypeVal}`);
+      if (polTypeLabels.length > 0) parts.push(`คอลัมน์ I: ${polTypeLabels.join(', ')}`);
+      if (statusVal !== 'ALL') parts.push(`สถานะ: ${statusVal}`);
+      if (agentCodeVal !== 'ALL') parts.push(`รหัสตัวแทน: ${agentCodeVal}`);
+      if (vehicleTypeVals.length > 0) parts.push(`รหัสประเภทรถ: ${vehicleTypeVals.join(', ')}`);
 
       const el = document.getElementById('activeFilterSummary');
       if (parts.length === 0) {
@@ -1391,19 +1575,19 @@
       // Get all distinct policy_type (Column I) present in dataset (or filtered set)
       const allPolicyTypes = Array.from(new Set(RAW_DATA.map(r => r.policy_type).filter(Boolean))).sort();
 
-      const periodColHeader = periodMode === 'daily' ? 'วัน (คอลัมน์ D)' : 'เดือน (คอลัมน์ D)';
+      const periodColHeader = periodMode === 'daily' ? 'วัน' : 'เดือน';
       titleEl.textContent = periodMode === 'daily'
-        ? '📅 ตารางสรุปรายวัน และแยกแต่ละผลิตภัณฑ์ (คอลัมน์ I)'
-        : '🗓️ ตารางสรุปรายเดือน และแยกแต่ละผลิตภัณฑ์ (คอลัมน์ I)';
+        ? '📅 ตารางสรุปรายวัน และแยกแต่ละผลิตภัณฑ์'
+        : '🗓️ ตารางสรุปรายเดือน และแยกแต่ละผลิตภัณฑ์';
 
       // Build Header
       let headHtml = `<tr>
         <th>${periodColHeader}</th>
-        <th class="num">ยอดรวมจำนวน<br><small>(policy คอลัมน์ B)</small></th>
-        <th class="num">ยอดเงินรวม<br><small>(gross prem คอลัมน์ P)</small></th>`;
+        <th class="num">ยอดรวมจำนวน</th>
+        <th class="num">ยอดเงินรวม</th>`;
 
       allPolicyTypes.forEach(pt => {
-        headHtml += `<th class="num">รหัส ${pt}<br><small>(คอลัมน์ I)</small></th>`;
+        headHtml += `<th class="num">${escapeHtml(policyTypeLabel(pt))}</th>`;
       });
       headHtml += `</tr>`;
       thead.innerHTML = headHtml;
@@ -1499,6 +1683,239 @@
       });
       footHtml += `</tr>`;
       tfoot.innerHTML = footHtml;
+    }
+
+    function addExcelReportTitle(worksheet, title, filters, columnCount) {
+      const lastColumn = Math.max(columnCount, 1);
+      worksheet.mergeCells(1, 1, 1, lastColumn);
+      worksheet.mergeCells(2, 1, 2, lastColumn);
+      worksheet.mergeCells(3, 1, 3, lastColumn);
+      worksheet.getCell(1, 1).value = title;
+      worksheet.getCell(2, 1).value = filters;
+      worksheet.getCell(3, 1).value = `ส่งออกเมื่อ ${new Date().toLocaleString('th-TH')}`;
+      worksheet.getCell(1, 1).font = { name: 'Prompt', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+      worksheet.getCell(1, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF991B1B' } };
+      worksheet.getCell(1, 1).alignment = { vertical: 'middle' };
+      worksheet.getCell(2, 1).font = { name: 'Prompt', size: 10, color: { argb: 'FF7F1D1D' } };
+      worksheet.getCell(2, 1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+      worksheet.getCell(3, 1).font = { name: 'Prompt', size: 9, color: { argb: 'FF44403C' } };
+      worksheet.getRow(1).height = 30;
+      worksheet.getRow(2).height = 22;
+      worksheet.getRow(3).height = 18;
+    }
+
+    function styleExcelTableHeader(worksheet, rowNumber, columnCount) {
+      const row = worksheet.getRow(rowNumber);
+      row.height = 30;
+      row.eachCell({ includeEmpty: true }, cell => {
+        cell.font = { name: 'Prompt', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF991B1B' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cell.border = { bottom: { style: 'medium', color: { argb: 'FFF59E0B' } } };
+      });
+      if (columnCount > 0) {
+        worksheet.autoFilter = {
+          from: { row: rowNumber, column: 1 },
+          to: { row: rowNumber, column: columnCount }
+        };
+      }
+    }
+
+    function styleExcelTableBody(worksheet, startRow, endRow, columnCount) {
+      for (let rowNumber = startRow; rowNumber <= endRow; rowNumber++) {
+        const row = worksheet.getRow(rowNumber);
+        row.height = 22;
+        row.eachCell({ includeEmpty: true }, cell => {
+          cell.font = { name: 'Prompt', size: 10, color: { argb: 'FF1C1917' } };
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: rowNumber % 2 === 0 ? 'FFFFFBEB' : 'FFFFFFFF' }
+          };
+          cell.alignment = { vertical: 'middle', wrapText: true };
+          cell.border = { bottom: { style: 'thin', color: { argb: 'FFFCD34D' } } };
+        });
+      }
+      if (columnCount > 0) {
+        worksheet.getColumn(1).alignment = { vertical: 'middle', wrapText: true };
+      }
+    }
+
+    function addExcelChartSheet(workbook, name, title, chart, headers, dataRows) {
+      if (!chart || !chart.canvas) {
+        throw new Error(`ไม่พบแผนภูมิ "${title}" สำหรับส่งออก`);
+      }
+      const worksheet = workbook.addWorksheet(name, { views: [{ showGridLines: false }] });
+      addExcelReportTitle(worksheet, title, document.getElementById('activeFilterSummary').textContent, headers.length);
+      const imageId = workbook.addImage({ base64: chart.toBase64Image(), extension: 'png' });
+      worksheet.addImage(imageId, { tl: { col: 0, row: 4 }, ext: { width: 900, height: 380 } });
+
+      const headerRow = 24;
+      worksheet.getRow(headerRow).values = headers;
+      styleExcelTableHeader(worksheet, headerRow, headers.length);
+      dataRows.forEach(row => worksheet.addRow(row));
+      styleExcelTableBody(worksheet, headerRow + 1, worksheet.rowCount, headers.length);
+      worksheet.columns = headers.map((header, index) => ({
+        width: index === 0 ? 28 : 24
+      }));
+      return worksheet;
+    }
+
+    async function exportDashboardToExcel() {
+      const button = document.getElementById('exportDashboardExcelButton');
+      button.disabled = true;
+      button.textContent = '⏳ กำลังสร้างไฟล์ Excel...';
+
+      try {
+        if (typeof ExcelJS === 'undefined') {
+          throw new Error('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง');
+        }
+
+        const rows = getFilteredData();
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = 'ระบบรายงานผลการดำเนินงานกับ ชูเกียรติ ลิสซิ่ง';
+        workbook.created = new Date();
+        workbook.modified = new Date();
+        const filters = document.getElementById('activeFilterSummary').textContent;
+        const periodMode = document.getElementById('periodModeSelect').value;
+        const allPolicyTypes = Array.from(new Set(RAW_DATA.map(row => row.policy_type).filter(Boolean))).sort();
+
+        const summarySheet = workbook.addWorksheet('สรุปผล');
+        const summaryHeaders = [
+          periodMode === 'daily' ? 'วัน' : 'เดือน',
+          'ยอดรวมจำนวน',
+          'ยอดเงินรวม',
+          ...allPolicyTypes.map(policyTypeLabel)
+        ];
+        addExcelReportTitle(summarySheet, document.getElementById('leftSummaryTableTitle').textContent, filters, summaryHeaders.length);
+        summarySheet.getRow(4).values = summaryHeaders;
+        styleExcelTableHeader(summarySheet, 4, summaryHeaders.length);
+
+        const groups = new Map();
+        rows.forEach(row => {
+          const key = periodMode === 'daily'
+            ? (row.tdate_day || 'ไม่ระบุ')
+            : (row.tdate_month || 'ไม่ระบุ');
+          if (!groups.has(key)) {
+            groups.set(key, { count: 0, premium: 0, byType: {} });
+          }
+          const group = groups.get(key);
+          group.count++;
+          group.premium += row.gross_prem_num;
+          if (!group.byType[row.policy_type]) group.byType[row.policy_type] = { count: 0, premium: 0 };
+          group.byType[row.policy_type].count++;
+          group.byType[row.policy_type].premium += row.gross_prem_num;
+        });
+
+        let totalCount = 0;
+        let totalPremium = 0;
+        const typeTotals = {};
+        allPolicyTypes.forEach(type => { typeTotals[type] = { count: 0, premium: 0 }; });
+        Array.from(groups.keys()).sort().forEach(key => {
+          const group = groups.get(key);
+          totalCount += group.count;
+          totalPremium += group.premium;
+          const productCells = allPolicyTypes.map(type => {
+            const product = group.byType[type] || { count: 0, premium: 0 };
+            typeTotals[type].count += product.count;
+            typeTotals[type].premium += product.premium;
+            return product.count ? `${formatInt(product.count)} ฉบับ\n${formatCurrency(product.premium)}` : '-';
+          });
+          summarySheet.addRow([key, group.count, group.premium, ...productCells]);
+        });
+
+        const totalProductCells = allPolicyTypes.map(type =>
+          `${formatInt(typeTotals[type].count)} ฉบับ\n${formatCurrency(typeTotals[type].premium)}`
+        );
+        const totalRow = summarySheet.addRow([
+          `รวมทั้งหมด: ${groups.size} ${periodMode === 'daily' ? 'วัน' : 'เดือน'}`,
+          totalCount,
+          totalPremium,
+          ...totalProductCells
+        ]);
+        totalRow.eachCell({ includeEmpty: true }, cell => {
+          cell.font = { name: 'Prompt', size: 10, bold: true, color: { argb: 'FF7F1D1D' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+          cell.border = { top: { style: 'medium', color: { argb: 'FFD97706' } } };
+          cell.alignment = { vertical: 'middle', wrapText: true };
+        });
+        styleExcelTableBody(summarySheet, 5, summarySheet.rowCount - 1, summaryHeaders.length);
+        summarySheet.getColumn(1).width = 28;
+        summarySheet.getColumn(2).width = 18;
+        summarySheet.getColumn(3).width = 22;
+        allPolicyTypes.forEach((type, index) => {
+          summarySheet.getColumn(index + 4).width = 22;
+        });
+        summarySheet.getColumn(3).numFmt = '#,##0.00;[Red]-#,##0.00';
+        summarySheet.getColumn(2).numFmt = '#,##0';
+        summarySheet.views = [{ state: 'frozen', ySplit: 4 }];
+
+        const detailSheet = workbook.addWorksheet('รายละเอียด');
+        const detailHeaders = [
+          '#', 'วันที่ทำรายการ', 'เลขกรมธรรม์', 'สถานะ', 'ผลิตภัณฑ์',
+          'กลุ่มแผน', 'รหัสแผน', 'ชื่อผู้เอาประกันภัย', 'ทะเบียนรถ',
+          'ยอดเงินเบี้ยรวม', 'ทุนประกัน'
+        ];
+        addExcelReportTitle(detailSheet, 'ตารางแสดงข้อมูลกรมธรรม์', filters, detailHeaders.length);
+        detailSheet.getRow(4).values = detailHeaders;
+        styleExcelTableHeader(detailSheet, 4, detailHeaders.length);
+        [...rows].sort((a, b) => (b.tdate_day || '').localeCompare(a.tdate_day || '')).forEach((row, index) => {
+          detailSheet.addRow([
+            index + 1, row.tdate_day || '-', row.policy, row.type, policyTypeLabel(row.policy_type),
+            row.plan_type, row.plan_code, row.INSURED || '-', row.VEH_NBR || '-',
+            row.gross_prem_num, row.sum_insure_num
+          ]);
+        });
+        styleExcelTableBody(detailSheet, 5, detailSheet.rowCount, detailHeaders.length);
+        [8, 16, 20, 14, 20, 24, 18, 30, 18, 22, 22].forEach((width, index) => {
+          detailSheet.getColumn(index + 1).width = width;
+        });
+        detailSheet.getColumn(10).numFmt = '฿#,##0.00;[Red]-฿#,##0.00';
+        detailSheet.getColumn(11).numFmt = '฿#,##0.00;[Red]-฿#,##0.00';
+        detailSheet.views = [{ state: 'frozen', ySplit: 4 }];
+
+        const trendData = trendChartInstance.data;
+        addExcelChartSheet(
+          workbook,
+          'แนวโน้ม',
+          document.querySelector('#trendChartCanvas').closest('.panel-card').querySelector('.panel-title').textContent,
+          trendChartInstance,
+          ['ช่วงเวลา', 'ยอดเงินเบี้ยรวม', 'จำนวนกรมธรรม์'],
+          trendData.labels.map((label, index) => [
+            label,
+            trendData.datasets[0].data[index],
+            trendData.datasets[1].data[index]
+          ])
+        );
+
+        const productData = productChartInstance.data;
+        addExcelChartSheet(
+          workbook,
+          'ผลิตภัณฑ์',
+          document.querySelector('#productChartCanvas').closest('.panel-card').querySelector('.panel-title').textContent,
+          productChartInstance,
+          ['ผลิตภัณฑ์', 'ยอดเงินเบี้ยรวม'],
+          productData.labels.map((label, index) => [label, productData.datasets[0].data[index]])
+        );
+
+        const buffer = await workbook.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `รายงานแดชบอร์ด_ชูเกียรติ_ลิสซิ่ง_${new Date().toISOString().slice(0, 10)}.xlsx`;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (err) {
+        console.error('Excel dashboard export failed:', err);
+        setStatusBanner('error', `❌ <strong>ส่งออกแดชบอร์ด Excel ไม่สำเร็จ:</strong> ${escapeHtml(err.message || String(err))}`);
+      } finally {
+        button.disabled = false;
+        button.textContent = '📊 ส่งออกแดชบอร์ด Excel';
+      }
     }
 
     function onLeftRowClick(periodMode, key) {
@@ -1607,7 +2024,10 @@
       });
 
       const prodKeys = Object.keys(prodMap).sort((a, b) => prodMap[b].prem - prodMap[a].prem);
-      const prodLabels = prodKeys.map(k => groupField === 'policy_type' ? (POLICY_TYPE_LABELS[k] || `รหัส ${k}`) : `${k} (${prodMap[k].count} ฉบับ)`);
+      const prodLabels = prodKeys.map(k => {
+        if (groupField === 'policy_type') return policyTypeLabel(k);
+        return PLAN_TYPE_LABELS[k] || `${k} (${prodMap[k].count} ฉบับ)`;
+      });
       const prodPrems = prodKeys.map(k => Number(prodMap[k].prem.toFixed(2)));
 
       const palette = isGreen
